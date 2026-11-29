@@ -1,19 +1,19 @@
 <svg viewBox="0 0 840 236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Nwflower">
   
   <style>
-    /* 1. 2D-projected 3D spatial floor grid (tilted foreshortening -> flattens & fades out) */
+    /* 1. 2D-projected 3D spatial floor grid */
     .grid-3d {
       transform-origin: 420px 140px;
       animation: gridDive 2.55s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
     }
 
-    /* 2. Left hero camera: dramatic zoomed & 3D-foreshortened dive -> S-curve whip pullback -> flat 2D lock */
+    /* 2. Left hero camera dive to flat 2D lock */
     .left-cam {
       transform-origin: 185px 118px;
       animation: leftDive3D 2.65s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
     }
 
-    /* 3. Three chromatic Z-extrusion wireframe slices collapsing magnetically into the flat wordmark */
+    /* 3. Three chromatic Z-extrusion wireframe slices collapsing magnetically */
     .z-slice-a {
       transform-origin: 185px 118px;
       animation: sliceA 2.15s cubic-bezier(0.19, 1, 0.22, 1) 0.14s both;
@@ -30,7 +30,7 @@
     .z-slice-b-p { stroke-dasharray: 102; animation: sliceDash 1.55s cubic-bezier(0.19, 1, 0.22, 1) 0.22s both; }
     .z-slice-c-p { stroke-dasharray: 102; animation: sliceDash 1.55s cubic-bezier(0.19, 1, 0.22, 1) 0.30s both; }
 
-    /* 4. Per-letter pen stroke draw -> solid ink bloom -> titanium specular sweep */
+    /* 4. Per-letter pen stroke draw, ink bloom, titanium specular sweep */
     .g-stroke {
       stroke-dasharray: 102;
       stroke-dashoffset: 102;
@@ -44,7 +44,7 @@
       animation: sweepAcross 1.15s cubic-bezier(0.22, 1, 0.36, 1) 1.78s both;
     }
 
-    /* 5. Four nested 3D gyroscopic rings (mathematically projected ellipses unwinding into flat circles!) */
+    /* 5. Four nested 3D gyroscopic rings unwinding into flat circles */
     .gyro-1 {
       transform-origin: 695px 118px;
       animation: gyro1 2.75s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both, ringBreath 10s ease-in-out 2.9s infinite;
@@ -83,7 +83,7 @@
     .orb-3 { animation: drift3 18s ease-in-out infinite; }
     .sheen { animation: sheenGlide 9s ease-in-out 3.0s infinite; }
 
-    /* ---- Pure 2D-Projected 3D Keyframes (100% GitHub <img> native!) ---- */
+    /* Pure 2D-Projected 3D Keyframes */
     @keyframes gridDive {
       0%   { opacity: 0; transform: translate(0px, 52px) scale(1.72, 0.26) skewX(-24deg) rotate(-9deg); }
       24%  { opacity: 0.22; }
