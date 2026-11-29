@@ -1,8 +1,8 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/hero-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/hero-light.svg" />
-    <img src="./assets/hero-light.svg" width="100%" alt="Nwflower" />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/stage-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/stage-light.svg" />
+    <img src="./assets/stage-light.svg" width="100%" alt="Nwflower" />
   </picture>
 </p>
 
