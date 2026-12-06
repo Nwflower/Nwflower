@@ -195,11 +195,11 @@ function statRow(doc, { x, y, max, size = 19 }) {
   const ls = size * 0.6;
   let out = '';
   let cx = x; let cy = y;
-  for (const [num, label, cls] of items) {
+  for (const [k, [num, label, cls]] of items.entries()) {
     const nw = measure(num, 'mono', size);
     const lw = measure(label, 'mono', ls, 1.2);
     if (cx > x && cx + nw + 7 + lw > x + max) { cx = x; cy += size + 12; }
-    out += doc.text(num, { f: 'mono', size, x: cx, y: cy, cls });
+    out += doc.odometer(num, { f: 'mono', size, x: cx, y: cy, cls, at: 1.1 + k * 0.25 });
     out += doc.text(label, { f: 'mono', size: ls, x: cx + nw + 7, y: cy - 1, cls: 'f', ls: 1.2 });
     cx += nw + 7 + lw + 28;
   }
@@ -253,6 +253,7 @@ function label(section, stars = null) {
       end = w - tw - 32;
     }
     body += `<path class="sh" d="M${x} ${y - 6}H${end}" stroke-width="1"/>`;
+    body += `<path class="sa pk" pathLength="1" d="M${x} ${y - 6}H${end}" stroke-width="1.6" stroke-linecap="round" style="animation-delay:${section.no.length ? (Number(section.no) || 1) * 0.7 : 0}s"/>`;
     return doc.svg({ w, h: 52, label: `${section.zh} · ${section.en}`, body, variant });
   });
 }
@@ -307,7 +308,7 @@ function meta(doc, full, { x, y, size = 15 }) {
   const tail = [r.language, r.release?.tag].filter(Boolean).join(' · ');
   let cx = x;
   let out = starFill(cx, y, size);
-  out += doc.text(fmt(r.stars), { f: 'mono', size, x: cx + size + 5, y, cls: 'y' });
+  out += doc.odometer(fmt(r.stars), { f: 'mono', size, x: cx + size + 5, y, cls: 'y', at: 0.8 });
   cx += size + 5 + measure(fmt(r.stars), 'mono', size) + 20;
   if (r.forks) {
     out += fork(cx, y - size * 0.8, 'sm', size / 13);
@@ -341,7 +342,7 @@ function featured(section) {
     const name = short(f.repo);
     if (wide) {
       let body = '<g class="in">';
-      body += doc.text(f.kicker, { f: 'mono', size: 12, x: 0, y: 34, cls: 'a', ls: 1.6 });
+      body += doc.text(f.kicker, { f: 'mono', size: 12, x: 0, y: 34, cls: 'a', ls: 1.6, decode: { at: 0.6, step: 0.045 } });
       body += doc.text(name, { f: 'medium', size: 42, x: -1, y: 86, cls: 'i' });
       const zh = wrap(f.zh, 'sans', 18.5, 540);
       zh.forEach((line, k) => { body += doc.text(line, { size: 18.5, x: 0, y: 124 + k * 28, cls: 'm' }); });
@@ -355,7 +356,7 @@ function featured(section) {
     const art = macInWindows(doc, { x: 1, y: 4, s: 0.8 });
     let body = art.body;
     let y = 4 + 164 * 0.8 + 38;
-    body += doc.text(f.kicker, { f: 'mono', size: 12, x: 0, y, cls: 'a', ls: 1.4 });
+    body += doc.text(f.kicker, { f: 'mono', size: 12, x: 0, y, cls: 'a', ls: 1.4, decode: { at: 0.6, step: 0.045 } });
     y += 46;
     body += doc.text(name, { f: 'medium', size: 38, x: -1, y, cls: 'i' });
     y += 38;
@@ -376,7 +377,7 @@ function work(w) {
     if (wide) {
       let body = '<g class="in">';
       body += doc.text(name, { f: 'medium', size: 22, x: 0, y: 34, cls: 'i' });
-      body += doc.text(w.kicker, { f: 'mono', size: 12, x: measure(name, 'medium', 22) + 14, y: 33, cls: 'a', ls: 1.2 });
+      body += doc.text(w.kicker, { f: 'mono', size: 12, x: measure(name, 'medium', 22) + 14, y: 33, cls: 'a', ls: 1.2, decode: { at: 0.8, step: 0.045 } });
       body += doc.text(w.zh, { size: 17, x: 0, y: 66, cls: 'm' });
       body += starCell(doc, r, { x: W, y: 34, size: 18, subSize: 13 });
       body += '</g>';
@@ -385,7 +386,7 @@ function work(w) {
     }
     let body = doc.text(name, { f: 'medium', size: 21, x: 0, y: 31, cls: 'i' });
     body += starCell(doc, r, { x: N, y: 31, size: 17 });
-    body += doc.text(w.kicker, { f: 'mono', size: 12, x: 0, y: 56, cls: 'a', ls: 1.2 });
+    body += doc.text(w.kicker, { f: 'mono', size: 12, x: 0, y: 56, cls: 'a', ls: 1.2, decode: { at: 0.8, step: 0.045 } });
     let y = 86;
     const zh = wrap(w.zh, 'sans', 17.5, N);
     zh.forEach((line, k) => { body += doc.text(line, { size: 17.5, x: 0, y: y + k * 27, cls: 'm' }); });
@@ -471,7 +472,7 @@ function year(section) {
     const Y = (v) => base - (Math.sqrt(v / top)) * height;
     let body = '<g class="in">';
     const total = fmt(stats.contributions);
-    body += doc.text(total, { f: 'light', size: totalSize, x: -1, y: 50, cls: 'i' });
+    body += doc.odometer(total, { f: 'light', size: totalSize, x: -1, y: 50, cls: 'i', at: 0.5 });
     body += doc.text(section.total, { size: 17, x: measure(total, 'light', totalSize) + 10, y: 49, cls: 'm' });
     const streakText = section.streak.replace('{n}', streak);
     if (wide) body += doc.text(streakText, { size: 16, x: w, y: 48, cls: 'm', anchor: 'end' });

@@ -47,6 +47,19 @@ const MOTION = [
   '.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.4s cubic-bezier(.4,.1,.2,1) .2s forwards}',
   '@keyframes grow{from{transform:scaleY(0)}to{transform:none}}',
   '.grow{transform-box:fill-box;transform-origin:50% 100%;animation:grow 1.6s cubic-bezier(.2,.7,.2,1) both}',
+  // Numbers roll into place like an odometer.
+  '@keyframes odo{from{transform:none}to{transform:translateY(var(--to))}}',
+  '.odo{animation:odo 2.2s cubic-bezier(.12,.6,.08,1) both}',
+  // Kickers sit as noise (0 / 1), then decode letter by letter; every 12 s they glitch again.
+  '.dc use:nth-child(1){animation:dA 12s var(--d) infinite both}',
+  '.dc use:nth-child(2){animation:dB 12s var(--d) infinite both}',
+  '.dc use:nth-child(3){animation:dR 12s var(--d) infinite both}',
+  '@keyframes dA{0%,1.2%{opacity:1}1.3%,100%{opacity:0}}',
+  '@keyframes dB{0%,1.2%{opacity:0}1.3%,2.4%{opacity:1}2.5%,100%{opacity:0}}',
+  '@keyframes dR{0%,2.4%{opacity:0}2.5%,100%{opacity:1}}',
+  // A packet running along a rule.
+  '.pk{stroke-dasharray:.05 1.2;stroke-dashoffset:.1;animation:pk 6s cubic-bezier(.6,0,.35,1) infinite}',
+  '@keyframes pk{0%{stroke-dashoffset:.1}55%,100%{stroke-dashoffset:-1.1}}',
   '@keyframes drift{to{transform:translateX(var(--period))}}',
   '.drift{animation:drift 7s linear infinite}',
 ].join('');
@@ -56,6 +69,57 @@ export function themeStyle(variant) {
     return `${rules(PALETTE.light)}@media (prefers-color-scheme:dark){${rules(PALETTE.dark)}}${MOTION}`;
   }
   return rules(PALETTE[variant]) + MOTION;
+}
+
+// ---------------------------------------------------------------- path data
+// Rewrites absolute path data (M L H V C Q Z) as relative commands on a grid of 10^-dec,
+// optionally scaled by k, with the shortest separators. Glyphs and contours shrink by half.
+export function minifyPath(d, { k = 1, dec = 0 } = {}) {
+  const q = 10 ** dec;
+  const tok = d.match(/[A-Za-z]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g) ?? [];
+  let out = ''; let last = ''; let prevNum = null;
+  let cx = 0; let cy = 0; let sx = 0; let sy = 0;
+  const num = (n) => {
+    let t = String(n / q).replace(/^(-?)0\./, '$1.');
+    if (t === '-0') t = '0';
+    const sep = prevNum !== null && t[0] !== '-' && (/\d/.test(t[0]) ? true : !prevNum.includes('.'));
+    out += (sep ? ' ' : '') + t;
+    prevNum = t;
+  };
+  const cmd = (c) => { if (c !== last || c === 'm') { out += c; prevNum = null; } last = c; };
+  const R = (v) => Math.round(+v * k * q);
+  let i = 0;
+  let op = '';
+  while (i < tok.length) {
+    if (/[A-Za-z]/.test(tok[i])) { op = tok[i]; i += 1; }
+    if (op === 'Z' || op === 'z') { cmd('z'); cx = sx; cy = sy; last = 'z'; continue; }
+    if (op === 'M') {
+      const x = R(tok[i]); const y = R(tok[i + 1]); i += 2;
+      // The first move is absolute, so minified pieces can still be joined into one path.
+      if (out) { cmd('m'); num(x - cx); num(y - cy); } else { out = 'M'; last = 'm'; num(x); num(y); }
+      cx = sx = x; cy = sy = y; op = 'L';
+    } else if (op === 'L') {
+      const x = R(tok[i]); const y = R(tok[i + 1]); i += 2;
+      if (x === cx && y === cy) continue;
+      if (y === cy) { cmd('h'); num(x - cx); } else if (x === cx) { cmd('v'); num(y - cy); } else { cmd('l'); num(x - cx); num(y - cy); }
+      cx = x; cy = y;
+    } else if (op === 'H') {
+      const x = R(tok[i]); i += 1; cmd('h'); num(x - cx); cx = x;
+    } else if (op === 'V') {
+      const y = R(tok[i]); i += 1; cmd('v'); num(y - cy); cy = y;
+    } else if (op === 'C' || op === 'Q') {
+      const n = op === 'C' ? 3 : 2;
+      const pts = [];
+      for (let j = 0; j < n; j += 1) pts.push([R(tok[i + j * 2]), R(tok[i + j * 2 + 1])]);
+      i += n * 2;
+      cmd(op.toLowerCase());
+      for (const [x, y] of pts) { num(x - cx); num(y - cy); }
+      [cx, cy] = pts[n - 1];
+    } else {
+      throw new Error(`minifyPath: unsupported ${op}`);
+    }
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------- text
@@ -81,46 +145,144 @@ export function measure(str, font, size, ls = 0) {
 
 // A document collects the glyphs it uses into <defs>, once each. Ids are per font and character.
 const PREFIX = { light: 'l', sans: 's', medium: 'd', mono: 'o' };
+// Glyph outlines are stored at a quarter of font units, in whole numbers: 0.2 px at 56 px.
+const GK = 0.25;
+const GLYPH = new Map();
+const glyphPath = (name, ch) => {
+  const key = `${name}:${ch}`;
+  if (!GLYPH.has(key)) GLYPH.set(key, minifyPath(FONTS[name].glyphs[ch][1], { k: GK }));
+  return GLYPH.get(key);
+};
 export class Doc {
   constructor() { this.defs = new Map(); this.extra = []; }
 
   glyphId(name, ch) {
     const id = `${PREFIX[name]}${ch.codePointAt(0).toString(36)}`;
-    if (!this.defs.has(id)) this.defs.set(id, `<path id="${id}" d="${FONTS[name].glyphs[ch][1]}"/>`);
+    if (!this.defs.has(id)) this.defs.set(id, `<path id="${id}" d="${glyphPath(name, ch)}"/>`);
     return id;
   }
 
   // anchor: start | middle | end. ls: letter spacing in px.
   // each(i): optional attributes for a group around glyph i, for per-letter animation.
-  text(str, { f = 'sans', size = 14, x = 0, y = 0, cls = 'i', anchor = 'start', ls = 0, extra = '', each = null } = {}) {
+  // decode: { at, step } turns each letter into noise that resolves in turn (see .dc).
+  text(str, { f = 'sans', size = 14, x = 0, y = 0, cls = 'i', anchor = 'start', ls = 0, extra = '', each = null, decode = null } = {}) {
     str = String(str);
     const width = measure(str, f, size, ls);
     let x0 = x;
     if (anchor === 'middle') x0 -= width / 2;
     if (anchor === 'end') x0 -= width;
-    // Runs per font, each in a group scaled from font units.
+    // Every font here has 1000 units per em, so a run is one scaled group and each glyph a
+    // <use> placed by x. Per-letter animation (each) needs pixel units, so it keeps a
+    // transform per glyph.
     const uses = [];
     let pen = 0;
+    const S = size / (1000 * GK);
     for (const ch of str) {
       const hit = glyphOf(f, ch);
       if (hit) {
-        const s = size / hit.upm;
-        const use = `<use href="#${this.glyphId(hit.name, ch)}" transform="translate(${r2(pen)} 0) scale(${r2(s * 1000) / 1000})"/>`;
-        uses.push(each ? `<g ${each(uses.length)}>${use}</g>` : use);
-        pen += hit.g[0] * s + ls;
+        const id = this.glyphId(hit.name, ch);
+        if (each) {
+          uses.push(`<g ${each(uses.length)}><use href="#${id}" transform="translate(${r2(pen)} 0) scale(${Math.round(S * 1e4) / 1e4})"/></g>`);
+        } else {
+          const ux = Math.round(pen / S);
+          const at = ux ? ` x="${ux}"` : '';
+          if (decode && ch.trim()) {
+            const k = uses.length;
+            const bit = (k * 7 + str.length) % 3 === 0 ? 1 : 0;
+            const [a, b] = [this.glyphId('mono', String(bit)), this.glyphId('mono', String(1 - bit))];
+            uses.push(`<g class="dc" style="--d:${(decode.at + k * decode.step).toFixed(2)}s"><use href="#${a}"${at}/><use href="#${b}"${at}/><use href="#${id}"${at}/></g>`);
+          } else {
+            uses.push(`<use href="#${id}"${at}/>`);
+          }
+        }
+        pen += (hit.g[0] / hit.upm) * size + ls;
       } else {
         pen += 0.3 * size + ls;
       }
     }
-    return `<g class="${cls}" transform="translate(${r2(x0)} ${r2(y)})"${extra}>${uses.join('')}</g>`;
+    const t = `translate(${r2(x0)} ${r2(y)})${each ? '' : ` scale(${Math.round(S * 1e4) / 1e4})`}`;
+    return `<g class="${cls}" transform="${t}"${extra}>${uses.join('')}</g>`;
+  }
+
+  // A number whose digits roll up from 0 into place, each in its own clipped column; the
+  // last digits spin a full turn first. Other characters (commas, k) stand still.
+  odometer(str, { f = 'mono', size = 14, x = 0, y = 0, cls = 'i', anchor = 'start', at = 0.4 } = {}) {
+    str = String(str);
+    const width = measure(str, f, size);
+    let x0 = x;
+    if (anchor === 'middle') x0 -= width / 2;
+    if (anchor === 'end') x0 -= width;
+    const S = size / (1000 * GK);
+    const sc = Math.round(S * 1e4) / 1e4;
+    const lh = size * 1.3;
+    this.clips = (this.clips ?? 0) + 1;
+    const clip = `od${this.clips}`;
+    this.defs.set(clip, `<clipPath id="${clip}"><rect x="${r2(x0 - 2)}" y="${r2(y - size * 0.98)}" width="${r2(width + 4)}" height="${r2(size * 1.26)}"/></clipPath>`);
+    const chars = [...str];
+    const digits = chars.filter((c) => /\d/.test(c)).length;
+    let out = `<g class="${cls}" clip-path="url(#${clip})">`;
+    let pen = 0; let seen = 0;
+    for (const ch of chars) {
+      const hit = glyphOf(f, ch);
+      const px = r2(x0 + pen);
+      if (/\d/.test(ch)) {
+        const fromRight = digits - 1 - seen;
+        seen += 1;
+        const seq = [];
+        if (fromRight < 2) for (let d = 0; d < 10; d += 1) seq.push(d);
+        for (let d = 0; d <= Number(ch); d += 1) seq.push(d);
+        const step = Math.round(lh / S);
+        const col = seq.map((d, k) => `<use href="#${this.glyphId(glyphOf(f, String(d)).name, String(d))}"${k ? ` y="${k * step}"` : ''}/>`).join('');
+        out += `<g class="odo" style="--to:${r2(-(seq.length - 1) * step * S)}px;animation-delay:${(at + fromRight * 0.12).toFixed(2)}s">`
+          + `<g transform="translate(${px} ${r2(y)}) scale(${sc})">${col}</g></g>`;
+      } else if (hit) {
+        out += `<g transform="translate(${px} ${r2(y)}) scale(${sc})"><use href="#${this.glyphId(hit.name, ch)}"/></g>`;
+      }
+      pen += hit ? (hit.g[0] / hit.upm) * size : 0.3 * size;
+    }
+    return `${out}</g>`;
   }
 
   svg({ w, h, label, body, variant = 'light', defs = '', css = '' }) {
     const glyphs = [...this.defs.values()].join('');
+    const markup = `<defs>${glyphs}${defs}</defs>${body}`;
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}">`
-      + `<title>${esc(label)}</title><style>${themeStyle(variant)}${css}</style>`
-      + `<defs>${glyphs}${defs}</defs>${body}</svg>\n`;
+      + `<style>${pruneCss(themeStyle(variant) + css, markup)}</style>${markup}</svg>\n`;
   }
+}
+
+// Keeps the rules whose classes the markup uses, and the keyframes those rules run.
+function pruneCss(css, markup) {
+  const used = new Set();
+  for (const m of markup.matchAll(/class="([^"]+)"/g)) for (const c of m[1].split(/\s+/)) used.add(c);
+  const blocks = (str) => {
+    const out = []; let depth = 0; let start = 0;
+    for (let i = 0; i < str.length; i += 1) {
+      if (str[i] === '{') depth += 1;
+      else if (str[i] === '}') { depth -= 1; if (depth === 0) { out.push(str.slice(start, i + 1)); start = i + 1; } }
+    }
+    return out;
+  };
+  const keep = (rule) => {
+    const sel = rule.slice(0, rule.indexOf('{'));
+    if (sel.startsWith('@keyframes')) return true;
+    const classes = [...sel.matchAll(/\.([\w-]+)/g)].map((m) => m[1]);
+    return classes.length === 0 || classes.some((c) => used.has(c));
+  };
+  const walk = (str) => blocks(str).map((b) => {
+    if (b.startsWith('@media')) {
+      const inner = walk(b.slice(b.indexOf('{') + 1, -1));
+      return inner ? `${b.slice(0, b.indexOf('{') + 1)}${inner}}` : '';
+    }
+    return keep(b) ? b : '';
+  }).join('');
+  let kept = walk(css);
+  const names = new Set([...kept.matchAll(/animation(?:-name)?:\s*([\w-]+)/g)].map((m) => m[1]));
+  kept = blocks(kept).filter((b) => {
+    const m = b.match(/^@keyframes ([\w-]+)/);
+    return !m || names.has(m[1]);
+  }).join('');
+  return kept;
 }
 
 // Breaks text into lines no wider than max. Chinese breaks between characters, Latin between
@@ -317,6 +479,9 @@ function simplify(pts, eps) {
 
 // Quadratic curves through the midpoints: smooth, and cheap to write.
 export function smooth(pts, closed = false) {
+  return minifyPath(smoothAbs(pts, closed), { dec: 1 });
+}
+function smoothAbs(pts, closed) {
   const f = (p) => `${r2(p[0] * 10) / 10} ${r2(p[1] * 10) / 10}`;
   const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
   if (pts.length < 3) return `M${f(pts[0])}L${f(pts[pts.length - 1])}`;
