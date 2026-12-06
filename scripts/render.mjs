@@ -414,28 +414,53 @@ function work(w, index) {
   });
 }
 
+// ---------------------------------------------------------------- contributions to others' repos
+function contrib(c, index, section) {
+  emit(`contrib-${short(c.repo).toLowerCase()}`, ({ variant, wide }) => {
+    const doc = new Doc();
+    const [owner, name] = c.repo.split('/');
+    const r = repo(c.repo);
+    const role = section.role.replace('{n}', stats.merged[c.repo] ?? 0);
+    const no = String(index + 1).padStart(2, '0');
+    if (wide) {
+      let body = '<g class="in">';
+      body += doc.text(no, { f: 'mono', size: 10, x: 0, y: 28, cls: 'f', ls: 0.5 });
+      body += doc.text(`${owner}/`, { f: 'mono', size: 10.5, x: 36, y: 28.5, cls: 'f' });
+      let x = 36 + measure(`${owner}/`, 'mono', 10.5) + 2;
+      body += doc.text(name, { f: 'medium', size: 17, x, y: 29, cls: 'i' });
+      x += measure(name, 'medium', 17) + 12;
+      body += doc.text(role, { size: 11.5, x, y: 28.5, cls: 'a' });
+      body += doc.text(c.zh, { size: 13.5, x: 36, y: 54, cls: 'm' });
+      const room = W - 36 - 150;
+      const zw = measure(c.zh, 'sans', 13.5);
+      if (zw + 14 + measure(c.en, 'mono', 9.5) < room) body += doc.text(c.en, { f: 'mono', size: 9.5, x: 36 + zw + 14, y: 53.5, cls: 'f' });
+      body += star(W - 17 - measure(fmt(r.stars), 'mono', 15), 17, 'sf');
+      body += doc.text(fmt(r.stars), { f: 'mono', size: 15, x: W, y: 29, cls: 'i', anchor: 'end' });
+      if (r.language) body += doc.text(r.language, { f: 'mono', size: 9.5, x: W, y: 53, cls: 'f', anchor: 'end' });
+      body += '</g>';
+      body += `<path class="sh" d="M36 73.5H${W}" stroke-width="1"/>`;
+      return doc.svg({ w: W, h: 74, label: `${c.repo}: ${c.zh} (${role})`, body, variant });
+    }
+    let body = doc.text(no, { f: 'mono', size: 9.5, x: 0, y: 26, cls: 'f' });
+    body += doc.text(name, { f: 'medium', size: 16, x: 28, y: 27, cls: 'i' });
+    body += star(N - 16 - measure(fmt(r.stars), 'mono', 13), 16, 'sf');
+    body += doc.text(fmt(r.stars), { f: 'mono', size: 13, x: N, y: 27, cls: 'i', anchor: 'end' });
+    body += doc.text(`${owner}/`, { f: 'mono', size: 9, x: 28, y: 46, cls: 'f' });
+    body += doc.text(role, { size: 10.5, x: 28 + measure(`${owner}/`, 'mono', 9) + 10, y: 46, cls: 'a' });
+    let y = 70;
+    const zh = wrap(c.zh, 'sans', 13.5, N - 30);
+    zh.forEach((line, k) => { body += doc.text(line, { size: 13.5, x: 28, y: y + k * 21, cls: 'm' }); });
+    y += (zh.length - 1) * 21 + 16;
+    body += `<path class="sh" d="M28 ${y + 0.5}H${N}" stroke-width="1"/>`;
+    return doc.svg({ w: N, h: y + 1, label: `${c.repo}: ${c.zh} (${role})`, body, variant });
+  });
+}
+
 // ---------------------------------------------------------------- chips
 function chip(name, draw) {
   for (const variant of ['light', 'dark']) files.set(`chip-${name}-${variant}.svg`, draw(variant));
 }
 const H = 28;
-function repoChip(full) {
-  const slug = short(full).toLowerCase();
-  const r = repo(full);
-  chip(slug, (variant) => {
-    const doc = new Doc();
-    const name = short(full);
-    const nw = measure(name, 'mono', 11.5);
-    const cw = measure(fmt(r.stars), 'mono', 11.5);
-    const w = Math.ceil(12 + nw + 10 + 12 + 4 + cw + 12);
-    let body = `<rect class="sh" x=".5" y=".5" width="${w - 1}" height="${H - 1}" rx="${(H - 1) / 2}" fill="none" stroke-width="1"/>`;
-    body += doc.text(name, { f: 'mono', size: 11.5, x: 12, y: 18, cls: 'm' });
-    body += star(12 + nw + 9, 7.6, 'sf', 0.95);
-    body += doc.text(fmt(r.stars), { f: 'mono', size: 11.5, x: 12 + nw + 10 + 16, y: 18, cls: 'i' });
-    return doc.svg({ w, h: H, label: `${full} ★${r.stars}`, body, variant });
-  });
-  return slug;
-}
 function textChip(slug, text, { accent = false } = {}) {
   chip(slug, (variant) => {
     const doc = new Doc();
@@ -578,20 +603,21 @@ for (const section of config.sections) {
       return `  ${link(gh(w.repo), picture(`work-${short(w.repo).toLowerCase()}`, `${short(w.repo)}: ${w.zh} ${w.en}`))}`;
     });
     readme.push(`<p>\n  ${picture(`label-${section.id}`, `${section.zh} · ${section.en}`)}\n${rows.join('\n')}\n</p>`);
-  } else if (section.groups) {
-    label(section);
-    const parts = [`<p>\n  ${picture(`label-${section.id}`, `${section.zh} · ${section.en}`)}\n</p>`];
-    section.groups.forEach((g, gi) => {
-      const chips = [picture(`chip-${textChip(`label-${gi}`, g.label)}`, g.label, { narrow: false, height: H })];
-      for (const full of g.repos) chips.push(link(gh(full), picture(`chip-${repoChip(full)}`, `${full} ★${repo(full).stars}`, { narrow: false, height: H })));
-      if (g.merged) {
-        const q = `https://github.com/search?q=${encodeURIComponent(`is:pr author:${config.user} is:merged -user:${config.user}`)}&type=pullrequests`;
-        const text = `${stats.mergedTotal} ${g.merged} ↗`;
-        chips.push(link(q, picture(`chip-${textChip('merged', text, { accent: true })}`, text, { narrow: false, height: H })));
-      }
-      parts.push(`<p>\n  ${chips.join('\n  ')}\n</p>`);
+  } else if (section.repos) {
+    // Only the repositories with some following; the rest are behind the "merged PRs" link.
+    const shown = section.repos.filter((c) => repo(c.repo).stars >= (section.minStars ?? 0))
+      .sort((p, q) => repo(q.repo).stars - repo(p.repo).stars);
+    label(section, `${stats.mergedTotal} MERGED PRS`);
+    const rows = shown.map((c, k) => {
+      contrib(c, k, section);
+      const prs = `https://github.com/${c.repo}/pulls?q=${encodeURIComponent(`is:pr is:merged author:${config.user}`)}`;
+      return `  ${link(prs, picture(`contrib-${short(c.repo).toLowerCase()}`, `${c.repo}: ${c.zh} ${c.en}`))}`;
     });
-    readme.push(parts.join('\n'));
+    const q = `https://github.com/search?q=${encodeURIComponent(`is:pr author:${config.user} is:merged -user:${config.user}`)}&type=pullrequests`;
+    const text = `${stats.mergedTotal} ${section.merged} ↗`;
+    readme.push(`<p>\n  ${picture(`label-${section.id}`, `${section.zh} · ${section.en}`)}\n${rows.join('\n')}\n</p>`);
+    readme.push('');
+    readme.push(`<p>\n  ${link(q, picture(`chip-${textChip('merged', text, { accent: true })}`, text, { narrow: false, height: H }))}\n</p>`);
   } else if (section.id === 'year') {
     label(section);
     year(section);

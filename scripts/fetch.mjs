@@ -34,7 +34,7 @@ const named = new Set();
 for (const s of config.sections) {
   if (s.featured) named.add(s.featured.repo);
   for (const w of s.works ?? []) named.add(w.repo);
-  for (const g of s.groups ?? []) g.repos.forEach((r) => named.add(r));
+  for (const c of s.repos ?? []) named.add(c.repo);
 }
 config.peaks.forEach((p) => named.add(p.repo));
 

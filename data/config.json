@@ -72,34 +72,48 @@
       ]
     },
     {
-      "id": "more",
+      "id": "contrib",
       "no": "03",
-      "zh": "还有",
-      "en": "ELSEWHERE",
-      "groups": [
+      "zh": "参与",
+      "en": "CONTRIBUTIONS",
+      "role": "合并 {n} 个 PR",
+      "minStars": 100,
+      "merged": "merged PRs",
+      "repos": [
         {
-          "label": "更早",
-          "repos": [
-            "Nwflower/Atlas",
-            "Nwflower/star-rail-atlas",
-            "Nwflower/flower-plugin",
-            "Nwflower/auto-plugin",
-            "Nwflower/genshin-atlas",
-            "Nwflower/zzz-atlas"
-          ]
+          "repo": "zhu1090093659/dsh-web",
+          "zh": "DeepSeek Harness 的 Web 插件生态，通过创意工坊分发。",
+          "en": "The DSH web plugin ecosystem, distributed through the Workshop."
         },
         {
-          "label": "也参与",
-          "repos": [
-            "steelbrain/reims-vgpu",
-            "steelbrain/qemu-reims-vgpu",
-            "zhu1090093659/dsh-web",
-            "Aa728848/dsh-chatgpt-subscription",
-            "hikariming/dsh-ee",
-            "ccch1mneyyy/dsh-TUI",
-            "CMHopeSunshine/LittlePaimon"
-          ],
-          "merged": "merged PRs"
+          "repo": "ccch1mneyyy/dsh-TUI",
+          "zh": "DSH 官方首推的 TUI 插件，带一只像素鲸鱼。",
+          "en": "The top-recommended TUI plugin for DSH, with a pixel whale."
+        },
+        {
+          "repo": "CMHopeSunshine/LittlePaimon",
+          "zh": "基于 Nonebot2 的原神多功能机器人。",
+          "en": "A multi-purpose Genshin Impact bot built on Nonebot2."
+        },
+        {
+          "repo": "steelbrain/reims-vgpu",
+          "zh": "macOS 客户机的实验性虚拟 GPU，Reims-Go 运行时的上游。",
+          "en": "An experimental virtual GPU for macOS guests; upstream of the Reims-Go runtime."
+        },
+        {
+          "repo": "hikariming/dsh-ee",
+          "zh": "面向 DeepSeek Harness 的自托管企业平台。",
+          "en": "A self-hosted enterprise platform for DeepSeek Harness."
+        },
+        {
+          "repo": "Aa728848/dsh-chatgpt-subscription",
+          "zh": "在 DSH 里接入 ChatGPT 订阅账号。",
+          "en": "ChatGPT subscription sign-in for DSH."
+        },
+        {
+          "repo": "steelbrain/qemu-reims-vgpu",
+          "zh": "配合 Reims vGPU 的 QEMU 分支。",
+          "en": "The QEMU fork that works with Reims vGPU."
         }
       ]
     },
