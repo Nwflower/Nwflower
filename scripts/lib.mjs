@@ -79,12 +79,13 @@ export function measure(str, font, size, ls = 0) {
   return str.length ? w - ls : 0;
 }
 
-// A document collects the glyphs it uses into <defs>, once each.
+// A document collects the glyphs it uses into <defs>, once each. Ids are per font and character.
+const PREFIX = { light: 'l', sans: 's', medium: 'd', mono: 'o' };
 export class Doc {
   constructor() { this.defs = new Map(); this.extra = []; }
 
   glyphId(name, ch) {
-    const id = `${name[0]}${ch.codePointAt(0).toString(36)}`;
+    const id = `${PREFIX[name]}${ch.codePointAt(0).toString(36)}`;
     if (!this.defs.has(id)) this.defs.set(id, `<path id="${id}" d="${FONTS[name].glyphs[ch][1]}"/>`);
     return id;
   }
