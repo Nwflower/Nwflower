@@ -26,30 +26,8 @@
         "repo": "Nwflower/Reims-Go",
         "kicker": "DESKTOP VIRTUALIZATION",
         "zh": "在 Windows 上运行带 GPU 加速的 macOS 虚拟机，开箱即用。",
-        "en": "Portable GPU-accelerated macOS virtual machines on Windows.",
-        "release": "最新版本",
-        "links": [
-          {
-            "text": "下载 Windows 版",
-            "href": "https://github.com/Nwflower/Reims-Go/releases/latest",
-            "strong": true
-          },
-          {
-            "text": "快速开始",
-            "href": "https://github.com/Nwflower/Reims-Go/blob/main/README.zh-CN.md#快速开始"
-          },
-          {
-            "text": "reims.dev",
-            "href": "https://reims.dev"
-          }
-        ]
-      }
-    },
-    {
-      "id": "dsh",
-      "no": "02",
-      "zh": "DeepSeek Harness 工具",
-      "en": "DSH PLUGINS",
+        "en": "Portable GPU-accelerated macOS virtual machines on Windows."
+      },
       "works": [
         {
           "repo": "Nwflower/dsh-claude-style",
@@ -62,12 +40,38 @@
           "kicker": "SESSION MIGRATION",
           "zh": "把 Claude Code、Codex 等 25+ 个工具的会话导入 DSH 接着聊。",
           "en": "Import sessions from 25+ coding agents and pick them up in DSH."
+        }
+      ]
+    },
+    {
+      "id": "more",
+      "no": "02",
+      "zh": "更多作品",
+      "en": "MORE WORK",
+      "works": [
+        {
+          "repo": "reims-go/reims-agent",
+          "kicker": "MCP · COMPUTER USE",
+          "zh": "让 AI Agent 通过 MCP 看到并操作 macOS 虚拟机：截图、键鼠、SSH 与测试。",
+          "en": "Lets AI agents see and drive macOS VMs over MCP: screenshots, input, SSH and tests."
         },
         {
-          "repo": "Nwflower/dsh-file-claim",
-          "kicker": "COLLABORATION",
-          "zh": "多个会话并行改同一工作区时，先认领文件，减少互相覆盖。",
-          "en": "Parallel sessions claim files first, so edits stop overwriting each other."
+          "repo": "Nwflower/dsh-pilot",
+          "kicker": "MULTI-AGENT",
+          "zh": "主代理写契约、廉价子代理执行，插件按退出码和 diff 白名单确定性裁决。",
+          "en": "The master writes a contract, cheap subagents execute, the plugin rules on exit codes and a diff whitelist."
+        },
+        {
+          "repo": "Nwflower/dsh-perf-lens",
+          "kicker": "PROFILING",
+          "zh": "把 DSH 宿主进程的 CPU、内存和磁盘开销按插件归因，一眼看出谁在拖慢。",
+          "en": "Attributes the DSH host's CPU, memory and disk cost to each plugin."
+        },
+        {
+          "repo": "Nwflower/Atlas",
+          "kicker": "COMMUNITY TOOL",
+          "zh": "Yunzai-Bot 的游戏图鉴查询插件，用聊天指令查角色、武器和装备。",
+          "en": "Game-wiki lookups for Yunzai-Bot: characters, weapons and gear from chat commands."
         }
       ]
     },
@@ -77,7 +81,6 @@
       "zh": "参与",
       "en": "CONTRIBUTIONS",
       "role": "合并 {n} 个 PR",
-      "minStars": 100,
       "merged": "merged PRs",
       "repos": [
         {
@@ -114,8 +117,22 @@
           "repo": "steelbrain/qemu-reims-vgpu",
           "zh": "配合 Reims vGPU 的 QEMU 分支。",
           "en": "The QEMU fork that works with Reims vGPU."
+        },
+        {
+          "repo": "Mar-7th/StarRailRes",
+          "zh": "崩坏：星穹铁道的游戏资源库。",
+          "en": "Game resources for Honkai: Star Rail."
+        },
+        {
+          "repo": "zhu1090093659/dsh-pet",
+          "zh": "DSH Web 界面的多宠物陪伴插件。",
+          "en": "Multi-pet companions for the DSH web GUI."
         }
-      ]
+      ],
+      "gate": {
+        "minScore": 2.7,
+        "score": "log10(stars + 1) + 1.5 × log10(merged PRs)"
+      }
     },
     {
       "id": "year",

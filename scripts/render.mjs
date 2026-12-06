@@ -388,10 +388,15 @@ function work(w, index) {
       body += doc.text(w.kicker, { f: 'mono', size: 9, x: 36 + measure(name, 'medium', 18) + 12, y: 29, cls: 'a', ls: 1.3 });
       body += doc.text(w.zh, { size: 14, x: 36, y: 56, cls: 'm' });
       body += doc.text(w.en, { f: 'mono', size: 10, x: 36, y: 76, cls: 'f' });
-      // right column
-      body += star(W - 17 - measure(fmt(r.stars), 'mono', 15), 18, 'sf');
-      body += doc.text(fmt(r.stars), { f: 'mono', size: 15, x: W, y: 30, cls: 'i', anchor: 'end' });
-      const tail = [r.language, r.release?.tag].filter(Boolean).join(' · ');
+      // right column: stars once there are some to speak of, else the language
+      const starred = r.stars >= 10;
+      if (starred) {
+        body += star(W - 17 - measure(fmt(r.stars), 'mono', 15), 18, 'sf');
+        body += doc.text(fmt(r.stars), { f: 'mono', size: 15, x: W, y: 30, cls: 'i', anchor: 'end' });
+      } else if (r.language) {
+        body += doc.text(r.language, { f: 'mono', size: 12, x: W, y: 29, cls: 'm', anchor: 'end' });
+      }
+      const tail = [starred ? r.language : null, r.release?.tag].filter(Boolean).join(' · ');
       if (tail) body += doc.text(tail, { f: 'mono', size: 9.5, x: W, y: 55, cls: 'f', anchor: 'end' });
       body += '</g>';
       body += `<path class="sh" d="M36 95.5H${W}" stroke-width="1"/>`;
@@ -399,8 +404,12 @@ function work(w, index) {
     }
     let body = doc.text(no, { f: 'mono', size: 9.5, x: 0, y: 27, cls: 'f' });
     body += doc.text(name, { f: 'medium', size: 17, x: 28, y: 28, cls: 'i' });
-    body += star(N - 16 - measure(fmt(r.stars), 'mono', 13), 17, 'sf');
-    body += doc.text(fmt(r.stars), { f: 'mono', size: 13, x: N, y: 28, cls: 'i', anchor: 'end' });
+    if (r.stars >= 10) {
+      body += star(N - 16 - measure(fmt(r.stars), 'mono', 13), 17, 'sf');
+      body += doc.text(fmt(r.stars), { f: 'mono', size: 13, x: N, y: 28, cls: 'i', anchor: 'end' });
+    } else if (r.language) {
+      body += doc.text(r.language, { f: 'mono', size: 10.5, x: N, y: 27, cls: 'm', anchor: 'end' });
+    }
     body += doc.text(w.kicker, { f: 'mono', size: 8.5, x: 28, y: 47, cls: 'a', ls: 1.2 });
     let y = 72;
     const zh = wrap(w.zh, 'sans', 14, N - 30);
@@ -589,24 +598,30 @@ for (const section of config.sections) {
   readme.push('');
   if (section.featured) {
     const f = section.featured;
-    label(section, `★ ${fmt(repo(f.repo).stars)}`);
+    const works = section.works ?? [];
+    const total = [f, ...works].reduce((sum, w) => sum + repo(w.repo).stars, 0);
+    label(section, `★ ${fmt(total)}`);
     featured(section);
     const slug = short(f.repo).toLowerCase();
-    readme.push(`<p>\n  ${picture(`label-${section.id}`, `${section.zh} · ${section.en}`)}\n  ${link(gh(f.repo), picture(`featured-${slug}`, `${short(f.repo)}: ${f.zh} ${f.en}`))}\n</p>`);
-    readme.push('');
-    readme.push(f.links.map((l) => (l.strong ? `**[${l.text}](${l.href})**` : `[${l.text}](${l.href})`)).join(' · '));
+    // The featured card is 01; the rows under it carry on from 02.
+    const rows = works.map((w, k) => {
+      work(w, k + 1);
+      return `\n  ${link(gh(w.repo), picture(`work-${short(w.repo).toLowerCase()}`, `${short(w.repo)}: ${w.zh} ${w.en}`))}`;
+    });
+    readme.push(`<p>\n  ${picture(`label-${section.id}`, `${section.zh} · ${section.en}`)}\n  ${link(gh(f.repo), picture(`featured-${slug}`, `${short(f.repo)}: ${f.zh} ${f.en}`))}${rows.join('')}\n</p>`);
   } else if (section.works) {
-    const total = section.works.reduce((s, w) => s + repo(w.repo).stars, 0);
-    label(section, `★ ${fmt(total)}`);
+    label(section, `${section.works.length} PROJECTS`);
     const rows = section.works.map((w, k) => {
       work(w, k);
       return `  ${link(gh(w.repo), picture(`work-${short(w.repo).toLowerCase()}`, `${short(w.repo)}: ${w.zh} ${w.en}`))}`;
     });
     readme.push(`<p>\n  ${picture(`label-${section.id}`, `${section.zh} · ${section.en}`)}\n${rows.join('\n')}\n</p>`);
   } else if (section.repos) {
-    // Only the repositories with some following; the rest are behind the "merged PRs" link.
-    const shown = section.repos.filter((c) => repo(c.repo).stars >= (section.minStars ?? 0))
-      .sort((p, q) => repo(q.repo).stars - repo(p.repo).stars);
+    // Weigh stars and merged PRs together: a big project touched once, or a smaller one with
+    // real work in it. The rest are behind the "merged PRs" link.
+    const score = (c) => Math.log10(repo(c.repo).stars + 1) + 1.5 * Math.log10(Math.max(1, stats.merged[c.repo] ?? 0));
+    const shown = section.repos.filter((c) => (stats.merged[c.repo] ?? 0) > 0 && score(c) >= section.gate.minScore)
+      .sort((p, q) => score(q) - score(p));
     label(section, `${stats.mergedTotal} MERGED PRS`);
     const rows = shown.map((c, k) => {
       contrib(c, k, section);
