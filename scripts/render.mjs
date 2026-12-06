@@ -26,22 +26,32 @@ function emit(name, draw, { narrow = true } = {}) {
   if (narrow) files.set(`${name}-narrow.svg`, draw({ variant: 'auto', wide: false }));
 }
 
-// ---------------------------------------------------------------- hero: a map of the work
-function mapLayer(doc, { x0, y0, w, h, fadeFrom }) {
+// ---------------------------------------------------------------- hero: an island of the work
+// The projects are peaks on an island, height by stars. Every 16 s the sheet tilts, the contour
+// levels rise to their height as stacked, filled slices, the island turns once round and settles
+// flat again. All of it is 2D transforms (lift ∘ tilt ∘ spin), which an <img> SVG can animate.
+const smoothstep = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+function mapLayer(doc, { x0, y0, w, h, lift }) {
+  const cx = x0 + w * 0.52; const cy = y0 + h * 0.5;
+  const rx = w * 0.44; const ry = h * 0.44;
   const maxStars = Math.max(...config.peaks.map((p) => repo(p.repo).stars), 1);
   const peaks = config.peaks.map((p) => {
     const t = Math.log10(repo(p.repo).stars + 1) / Math.log10(maxStars + 1);
     const size = Math.min(w, h * 1.9);
     return { ...p, x: x0 + p.x * w, y: y0 + p.y * h, h: 0.35 + 0.65 * t, r: size * (0.045 + 0.075 * t) };
   });
-  const field = terrain({ w, h, peaks, seed: 11 });
-  // Contour levels spread evenly up to just under the highest ground.
+  const land = terrain({ w, h, peaks, seed: 11 });
+  const dist = (x, y) => Math.hypot((x - cx) / rx, (y - cy) / ry);
+  // Shore falls away towards the rim, so every contour closes into a loop on the island.
+  const field = (x, y) => (land(x, y) + 0.12) * (1 - smoothstep(0.6, 1, dist(x, y))) - 0.01;
+
   let top = 0;
   for (let y = y0; y <= y0 + h; y += 4) for (let x = x0; x <= x0 + w; x += 4) top = Math.max(top, field(x, y));
-  const levels = Array.from({ length: 17 }, (_, k) => 0.06 + (k * (top * 0.97 - 0.06)) / 16);
+  const count = 15;
+  const levels = Array.from({ length: count }, (_, k) => 0.06 + (k * (top * 0.96 - 0.06)) / (count - 1));
   const lines = contours(field, { x0, y0, w, h, cell: 3, levels });
 
-  // Climb a little from each configured spot to its summit, to put the marker on top.
   const summit = (p) => {
     let [x, y] = [p.x, p.y];
     for (let k = 0; k < 20; k += 1) {
@@ -53,31 +63,57 @@ function mapLayer(doc, { x0, y0, w, h, fadeFrom }) {
     }
     return [x, y];
   };
-
   const box = { x0, y0, w, h };
   const main = summit(peaks[0]);
   const rivers = [[13, 12], [-14, 9]].map(([dx, dy]) => stream(field, [main[0] + dx, main[1] + dy], box));
   const second = summit(peaks[1]);
   rivers.push(stream(field, [second[0] + 10, second[1] + 10], box));
 
-  const mask = fadeFrom ? `<linearGradient id="fade" ${fadeFrom}><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>`
-    + `<mask id="m" maskUnits="userSpaceOnUse" x="${x0}" y="${y0}" width="${w}" height="${h}"><rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="url(#fade)"/></mask>` : '';
-  const clip = `<clipPath id="c"><rect x="${x0}" y="${y0}" width="${w}" height="${h}"/></clipPath>`;
+  // Surf: rings around the shore that wobble a little.
+  const surf = [1.02, 1.1].map((r0, i) => {
+    const pts = [];
+    for (let a = 0; a < Math.PI * 2; a += Math.PI / 60) {
+      const r = r0 + 0.018 * Math.sin(a * 5 + i * 2) + 0.012 * Math.sin(a * 9 + i);
+      pts.push([cx + rx * r * Math.cos(a), cy + ry * r * Math.sin(a)]);
+    }
+    return smooth(pts, true);
+  });
 
-  let out = `<g clip-path="url(#c)"${fadeFrom ? ' mask="url(#m)"' : ''} fill="none" stroke-linecap="round">`;
+  const r1 = (v) => Math.round(v * 10) / 10;
+  const css = [
+    `.tilt,.spin{transform-origin:${r1(cx)}px ${r1(cy)}px}`,
+    // 20 s: flat for a while, rise and tilt, one full turn, settle back.
+    `@keyframes lift{0%,20%{transform:translateY(0)}34%,68%{transform:translateY(calc(var(--z) + ${r1(lift * 0.42)}px))}82%,100%{transform:translateY(0)}}`,
+    '.lift{animation:lift 20s cubic-bezier(.65,0,.35,1) infinite}',
+    '@keyframes tilt{0%,18%{transform:scaleY(1)}32%,70%{transform:scaleY(.42)}84%,100%{transform:scaleY(1)}}',
+    '.tilt{animation:tilt 20s cubic-bezier(.65,0,.35,1) infinite}',
+    '@keyframes spin{0%,22%{transform:rotate(0)}80%,100%{transform:rotate(360deg)}}',
+    '.spin{animation:spin 20s cubic-bezier(.5,0,.5,1) infinite}',
+    '@keyframes ov{0%,16%{opacity:1}22%,80%{opacity:0}88%,100%{opacity:1}}',
+    '.ov{animation:ov 20s ease-in-out infinite}',
+  ].join('');
+
+  // Lowest level first, so each higher slice covers what lies behind it once lifted.
+  const stack = (inner, z, extra = '') => `<g class="lift" style="--z:${r1(-z)}px${extra}"><g class="tilt"><g class="spin">${inner}</g></g></g>`;
+  let out = '<g fill="none" stroke-linecap="round" stroke-linejoin="round">';
+  for (const d of surf) out += stack(`<path class="sr flow" vector-effect="non-scaling-stroke" stroke-width="1" stroke-dasharray="4 8" opacity=".55" d="${d}"/>`, 0);
   lines.forEach((l, k) => {
     if (!l.d) return;
     const index = k % 5 === 4;
-    out += `<path class="${index ? 'sx' : 'st'}" stroke-width="${index ? 1.1 : 0.75}" d="${l.d}"/>`;
+    const delay = ((lines.length - 1 - k) * 0.2).toFixed(2);
+    const path = `<path class="${index ? 'sx' : 'st'} rip p" fill-rule="evenodd" vector-effect="non-scaling-stroke" `
+      + `style="--base:var(${index ? '--topoIdx' : '--topo'});animation-delay:${delay}s" stroke-width="${index || k === 0 ? 1.1 : 0.75}" d="${l.d}"/>`;
+    out += stack(path, ((k + 1) / lines.length) * lift);
   });
-  for (const d of rivers) {
-    out += `<path class="sr" stroke-width="1.2" opacity=".45" d="${d}"/>`;
-    out += `<path class="sr flow" stroke-width="1.3" stroke-dasharray="4 8" d="${d}"/>`;
-  }
   out += '</g>';
 
-  // Summit markers: the elevation of each peak is its star count.
-  // Labels try the right of the marker, then the left, then a line lower, avoiding each other.
+  // Everything that only makes sense on the flat sheet fades out while the island turns.
+  let flat = '<g class="ov"><g fill="none" stroke-linecap="round">';
+  for (const d of rivers) {
+    flat += `<path class="sr" stroke-width="1.2" opacity=".45" d="${d}"/>`;
+    flat += `<path class="sr flow" stroke-width="1.3" stroke-dasharray="4 8" d="${d}"/>`;
+  }
+  flat += '</g>';
   const taken = [];
   const overlaps = (b) => taken.some((t) => b.x < t.x + t.w && t.x < b.x + b.w && b.y < t.y + t.h && t.y < b.y + b.h);
   peaks.forEach((p, k) => {
@@ -89,15 +125,20 @@ function mapLayer(doc, { x0, y0, w, h, fadeFrom }) {
     const fits = ([lx, ly]) => lx > x0 + 4 && lx + lw < x0 + w - 4 && ly - 10 > y0 && ly + 4 < y0 + h;
     const [lx, ly] = tries.find((t) => fits(t) && !overlaps({ x: t[0] - 2, y: t[1] - 10, w: lw + 4, h: 14 })) ?? tries[0];
     taken.push({ x: lx - 2, y: ly - 10, w: lw + 4, h: 14 }, { x: sx - 6, y: sy - 6, w: 12, h: 12 });
-    if (k === 0) out += `<circle class="ping sa" cx="${sx}" cy="${sy}" r="13" fill="none" stroke-width="1"/>`;
-    out += `<circle class="p" cx="${sx}" cy="${sy - 0.5}" r="6.5" opacity=".85"/>`;
-    out += tri(sx, sy, k === 0 ? 'a' : 'm', k === 0 ? 4.6 : 3.6);
-    out += `<rect class="p" x="${lx - 2}" y="${ly - 10}" width="${lw + 4}" height="13" opacity=".8"/>`;
-    out += doc.text(name, { f: 'mono', size: 9, x: lx, y: ly, cls: k === 0 ? 'i' : 'm', ls: 0.6 });
-    out += doc.text(fmt(repo(p.repo).stars), { f: 'mono', size: 9, x: lx + lw, y: ly, cls: 'a', anchor: 'end', ls: 0.6 });
+    flat += `<g class="in" style="animation-delay:${(0.6 + k * 0.3).toFixed(1)}s">`;
+    if (k === 0) flat += `<circle class="ping sa" cx="${sx}" cy="${sy}" r="13" fill="none" stroke-width="1"/>`;
+    flat += `<circle class="p" cx="${sx}" cy="${sy - 0.5}" r="6.5" opacity=".85"/>`;
+    flat += tri(sx, sy, k === 0 ? 'a' : 'm', k === 0 ? 4.6 : 3.6);
+    flat += `<rect class="p" x="${lx - 2}" y="${ly - 10}" width="${lw + 4}" height="13" opacity=".8"/>`;
+    flat += doc.text(name, { f: 'mono', size: 9, x: lx, y: ly, cls: k === 0 ? 'i' : 'm', ls: 0.6 });
+    flat += doc.text(fmt(repo(p.repo).stars), { f: 'mono', size: 9, x: lx + lw, y: ly, cls: 'a', anchor: 'end', ls: 0.6 });
+    flat += '</g>';
   });
+  flat += `<g class="scan" style="--scan:${w + 60}px"><rect x="${x0 - 60}" y="${y0}" width="60" height="${h}" fill="url(#sg)"/>`
+    + `<path class="sa" d="M${x0} ${y0}V${y0 + h}" stroke-width="1" opacity=".55"/></g>`;
+  flat += '</g>';
 
-  // Sheet furniture: corner marks, edge ticks, north arrow.
+  // Sheet furniture: corner marks, edge ticks, north arrow, sheet number.
   let frame = '<g fill="none" stroke-width="1" class="sf" opacity=".7">';
   const c = 9;
   frame += `<path d="M${x0} ${y0 + c}V${y0}H${x0 + c}M${x0 + w - c} ${y0}H${x0 + w}V${y0 + c}M${x0 + w} ${y0 + h - c}V${y0 + h}H${x0 + w - c}M${x0 + c} ${y0 + h}H${x0}V${y0 + h - c}"/>`;
@@ -106,11 +147,45 @@ function mapLayer(doc, { x0, y0, w, h, fadeFrom }) {
   const nx = x0 + w - 18; const ny = y0 + 18;
   frame += `<path d="M${nx} ${ny + 13}V${ny}m-3 4 3-4 3 4"/></g>`;
   frame += doc.text('N', { f: 'mono', size: 8.5, x: nx, y: ny + 23, cls: 'f', anchor: 'middle' });
-  const sw = measure(config.sheet, 'mono', 8, 1);
-  frame += `<rect class="p" x="${x0 + w - sw - 10}" y="${y0 + h - 17}" width="${sw + 6}" height="12" opacity=".85"/>`;
   frame += doc.text(config.sheet, { f: 'mono', size: 8, x: x0 + w - 7, y: y0 + h - 8, cls: 'f', anchor: 'end', ls: 1 });
-  return { body: out + frame, defs: mask + clip };
+
+  const clip = `<clipPath id="c"><rect x="${x0}" y="${y0}" width="${w}" height="${h}"/></clipPath>`
+    + '<linearGradient id="sg" x1="0" x2="1"><stop class="ga" offset="0" stop-opacity="0"/><stop class="ga" offset="1" stop-opacity=".16"/></linearGradient>';
+  return { body: `${out}<g clip-path="url(#c)">${flat}</g>${frame}`, defs: clip, css };
 }
+
+// The name: letters rise one by one, then a light passes over them now and then.
+// The handle types itself out after, with a caret.
+function nameBlock(doc, { y, size, ls, handleSize }) {
+  const name = config.name;
+  const nameW = measure(name, 'light', size, ls);
+  let out = doc.text(name, {
+    f: 'light', size, x: -2, y, cls: 'i', ls,
+    each: (i) => `class="ch" style="animation-delay:${(0.15 + i * 0.14).toFixed(2)}s"`,
+  });
+  // the sheen, masked by the letters themselves
+  const mask = `<mask id="nm" maskUnits="userSpaceOnUse" x="-4" y="${y - size}" width="${nameW + 8}" height="${size * 1.3}">${doc.text(name, { f: 'light', size, x: -2, y, cls: 'mw', ls })}</mask>`
+    + `<linearGradient id="shg" gradientUnits="userSpaceOnUse" x1="-70" x2="0"><stop class="ga" offset="0" stop-opacity="0"/><stop class="ga" offset=".5" stop-opacity=".95"/><stop class="ga" offset="1" stop-opacity="0"/></linearGradient>`;
+  out += `<g mask="url(#nm)"><rect class="sheen" x="-70" y="${y - size}" width="70" height="${size * 1.3}" fill="url(#shg)" style="--sheen:${r(nameW + 80)}px"/></g>`;
+  const hx = nameW + (size > 45 ? 14 : 12);
+  const user = config.user;
+  out += doc.text(user, {
+    f: 'mono', size: handleSize, x: hx, y: y - 2, cls: 'a',
+    each: (i) => `class="ty" style="animation-delay:${(0.9 + i * 0.07).toFixed(2)}s"`,
+  });
+  const uw = measure(user, 'mono', handleSize);
+  out += `<rect class="a caret" x="${r(hx + uw + 3)}" y="${y - 2 - handleSize * 0.8}" width="${r(handleSize * 0.55)}" height="${r(handleSize)}"/>`;
+  const css = [
+    '@keyframes ch{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}',
+    '.ch{animation:ch 1s cubic-bezier(.2,.8,.2,1) both}',
+    '@keyframes sheen{0%,62%{transform:translateX(0)}82%,100%{transform:translateX(var(--sheen))}}',
+    '.sheen{animation:sheen 8s cubic-bezier(.5,0,.5,1) 1.4s infinite}.mw{fill:#fff}',
+    '@keyframes ty{from{opacity:0}to{opacity:1}}.ty{animation:ty .01s steps(1) both}',
+    '@keyframes caret{0%,49%{opacity:1}50%,100%{opacity:0}}.caret{animation:caret 1.1s steps(1) infinite}',
+  ].join('');
+  return { body: out, defs: mask, css };
+}
+const r = (v) => Math.round(v * 100) / 100;
 
 function statRow(doc, { x, y, max }) {
   const items = [
@@ -133,41 +208,42 @@ function statRow(doc, { x, y, max }) {
 
 emit('hero', ({ variant, wide }) => {
   const doc = new Doc();
+  const step = (k) => `</g><g class="in" style="animation-delay:${(0.5 + k * 0.12).toFixed(2)}s">`;
   if (wide) {
-    const map = mapLayer(doc, { x0: 450, y0: 10, w: 450, h: 230, fadeFrom: 'x1="450" x2="560" y1="0" y2="0" gradientUnits="userSpaceOnUse"' });
-    let body = map.body + '<g class="in">';
+    const map = mapLayer(doc, { x0: 450, y0: 10, w: 450, h: 230, lift: 84 });
+    const nm = nameBlock(doc, { y: 88, size: 50, ls: 5, handleSize: 13 });
+    let body = `${map.body}<g class="in">`;
     body += doc.text(config.coords, { f: 'mono', size: 10, x: 0, y: 26, cls: 'f', ls: 1.6 });
-    body += doc.text(config.name, { f: 'light', size: 50, x: -2, y: 88, cls: 'i', ls: 5 });
-    const nameW = measure(config.name, 'light', 50, 5);
-    body += doc.text(config.user, { f: 'mono', size: 13, x: nameW + 14, y: 86, cls: 'a' });
+    body += `</g>${nm.body}<g>`;
+    body += step(2);
     const zh = wrap(config.taglineZh, 'sans', 16, 430);
     zh.forEach((line, k) => { body += doc.text(line, { size: 16, x: 0, y: 128 + k * 26, cls: 'm' }); });
     let y = 128 + zh.length * 26 - 2;
+    body += step(3);
     const en = wrap(config.taglineEn, 'mono', 10.5, 420);
     en.forEach((line, k) => { body += doc.text(line, { f: 'mono', size: 10.5, x: 0, y: y + k * 15, cls: 'f' }); });
     y += en.length * 15 + 26;
-    body += statRow(doc, { x: 0, y, max: 440 }).out;
+    body += step(4) + statRow(doc, { x: 0, y, max: 440 }).out;
     body += '</g>';
-    return doc.svg({ w: W, h: 250, label: `${config.name} · ${config.user}`, body, variant, defs: map.defs });
+    return doc.svg({ w: W, h: 250, label: `${config.name} · ${config.user}`, body, variant, defs: map.defs + nm.defs, css: map.css + nm.css });
   }
-  const map = mapLayer(doc, { x0: 0, y0: 4, w: N, h: 176, fadeFrom: 'x1="0" x2="0" y1="150" y2="180" gradientUnits="userSpaceOnUse" spreadMethod="pad"' });
-  // Narrow: fade towards the bottom instead, so the text below reads cleanly.
-  const defs = map.defs.replace('<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/>', '<stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>');
-  let body = map.body + '<g class="in">';
-  body += doc.text(config.coords, { f: 'mono', size: 9.5, x: 0, y: 208, cls: 'f', ls: 1.4 });
-  body += doc.text(config.name, { f: 'light', size: 42, x: -2, y: 258, cls: 'i', ls: 4 });
-  const nameW = measure(config.name, 'light', 42, 4);
-  body += doc.text(config.user, { f: 'mono', size: 12, x: nameW + 12, y: 256, cls: 'a' });
+  const map = mapLayer(doc, { x0: 0, y0: 4, w: N, h: 180, lift: 64 });
+  const nm = nameBlock(doc, { y: 258, size: 42, ls: 4, handleSize: 12 });
+  let body = `${map.body}<g class="in">`;
+  body += doc.text(config.coords, { f: 'mono', size: 9.5, x: 0, y: 212, cls: 'f', ls: 1.4 });
+  body += `</g>${nm.body}<g>`;
+  body += step(2);
   let y = 294;
   const zh = wrap(config.taglineZh, 'sans', 15, N - 6);
   zh.forEach((line, k) => { body += doc.text(line, { size: 15, x: 0, y: y + k * 24, cls: 'm' }); });
   y += zh.length * 24 - 2;
+  body += step(3);
   const en = wrap(config.taglineEn, 'mono', 10, N - 10);
   en.forEach((line, k) => { body += doc.text(line, { f: 'mono', size: 10, x: 0, y: y + k * 14, cls: 'f' }); });
   y += en.length * 14 + 26;
   const row = statRow(doc, { x: 0, y, max: N });
-  body += `${row.out}</g>`;
-  return doc.svg({ w: N, h: row.bottom + 12, label: `${config.name} · ${config.user}`, body, variant, defs });
+  body += step(4) + `${row.out}</g>`;
+  return doc.svg({ w: N, h: row.bottom + 12, label: `${config.name} · ${config.user}`, body, variant, defs: map.defs + nm.defs, css: map.css + nm.css });
 });
 
 // ---------------------------------------------------------------- section labels
@@ -209,17 +285,33 @@ function macInWindows(doc, { x, y, s }) {
   const field = terrain({ w: iw, h: ih, seed: 3, peaks: [{ x: ix + iw * 0.62, y: iy + ih * 0.62, h: 1, r: iw * 0.2 }, { x: ix + iw * 0.25, y: iy + ih * 0.85, h: 0.6, r: iw * 0.15 }] });
   const lines = contours(field, { x0: ix, y0: iy + p(18), w: iw, h: ih - p(18), cell: 2.5, levels: Array.from({ length: 12 }, (_, k) => 0.1 + k * 0.08) });
   out += '<g clip-path="url(#inner)">';
-  lines.forEach((l, k) => { if (l.d) out += `<path class="${k % 4 === 3 ? 'sx' : 'st'}" stroke-width="${k % 4 === 3 ? 1 : 0.7}" d="${l.d}"/>`; });
+  lines.forEach((l, k) => {
+    if (!l.d) return;
+    const index = k % 4 === 3;
+    const delay = (1.2 + (lines.length - 1 - k) * 0.22).toFixed(2);
+    out += `<path class="${index ? 'sx' : 'st'} rip" style="--base:var(${index ? '--topoIdx' : '--topo'});animation-delay:${delay}s" stroke-width="${index ? 1 : 0.7}" d="${l.d}"/>`;
+  });
   out += '</g>';
-  out += `<rect class="sa" x="${ix}" y="${iy}" width="${iw}" height="${ih}" rx="${p(8)}" stroke-width="1.2"/>`;
+  // The macOS window draws itself in, once.
+  out += `<rect class="sa draw" pathLength="1" x="${ix}" y="${iy}" width="${iw}" height="${ih}" rx="${p(8)}" stroke-width="1.2"/>`;
   out += `<path class="sa" d="M${ix} ${iy + p(18)}H${ix + iw}" opacity=".5"/>`;
   [0, 1, 2].forEach((k) => { out += `<circle class="sa" cx="${ix + p(11 + k * 10)}" cy="${iy + p(9)}" r="${p(2.6)}"/>`; });
-  // a cursor, mid-gesture
+  // A cursor doing the rounds: three stops, a click at each.
   const cx = ix + iw * 0.7; const cy = iy + ih * 0.38;
-  out += `<path class="p" stroke="none" d="M${cx} ${cy}l0 ${p(13)} ${p(3.5)}-${p(3.4)} ${p(5)} 0z"/>`;
-  out += `<path class="si" stroke-width="1.1" d="M${cx} ${cy}l0 ${p(13)} ${p(3.5)}-${p(3.4)} ${p(5)} 0z"/>`;
-  out += '</g>';
-  return out;
+  const arrow = `M${cx} ${cy}l0 ${p(13)} ${p(3.5)}-${p(3.4)} ${p(5)} 0z`;
+  out += '<g class="cur">';
+  out += `<circle class="sa click" cx="${cx}" cy="${cy}" r="${p(9)}" stroke-width="1"/>`;
+  out += `<path class="p" stroke="none" d="${arrow}"/><path class="si" stroke-width="1.1" d="${arrow}"/>`;
+  out += '</g></g>';
+  const at = (dx, dy) => `transform:translate(${p(dx)}px,${p(dy)}px)`;
+  const css = [
+    `@keyframes cur{0%,8%{${at(0, 0)}}20%,32%{${at(-78, 26)}}46%,58%{${at(-36, -10)}}72%,84%{${at(28, 34)}}96%,100%{${at(0, 0)}}}`,
+    '.cur{animation:cur 10s cubic-bezier(.65,0,.35,1) infinite}',
+    '@keyframes click{0%,20%,34%,46%,60%,72%,86%,100%{opacity:0;transform:scale(.2)}',
+    '22%,48%,74%{opacity:.9;transform:scale(.25)}30%,56%,82%{opacity:0;transform:scale(1)}}',
+    '.click{transform-box:fill-box;transform-origin:center;animation:click 10s linear infinite}',
+  ].join('');
+  return { body: out, css };
 }
 
 function meta(doc, full, { x, y, end = false, size = 11 }) {
@@ -260,10 +352,12 @@ function featured(section) {
       y += 36;
       body += meta(doc, f.repo, { x: 0, y, size: 12 });
       body += '</g>';
-      body += macInWindows(doc, { x: 610, y: 14, s: 1 });
-      return doc.svg({ w: W, h: 192, label: `${name}: ${f.zh}`, body, variant });
+      const art = macInWindows(doc, { x: 610, y: 14, s: 1 });
+      body += art.body;
+      return doc.svg({ w: W, h: 192, label: `${name}: ${f.zh}`, body, variant, css: art.css });
     }
-    let body = macInWindows(doc, { x: 1, y: 4, s: 0.8 });
+    const art = macInWindows(doc, { x: 1, y: 4, s: 0.8 });
+    let body = art.body;
     let y = 4 + 164 * 0.8 + 34;
     body += doc.text(f.kicker, { f: 'mono', size: 9.5, x: 0, y, cls: 'a', ls: 1.4 });
     y += 40;
@@ -276,7 +370,7 @@ function featured(section) {
     en.forEach((line, k) => { body += doc.text(line, { f: 'mono', size: 10, x: 0, y: y + k * 14, cls: 'f' }); });
     y += en.length * 14 + 26;
     body += meta(doc, f.repo, { x: 0, y, size: 11.5 });
-    return doc.svg({ w: N, h: y + 12, label: `${name}: ${f.zh}`, body, variant });
+    return doc.svg({ w: N, h: y + 12, label: `${name}: ${f.zh}`, body, variant, css: art.css });
   });
 }
 
@@ -400,9 +494,11 @@ function year(section) {
       const y = Y(avg[k]);
       if (base - y > 0.6) hatch += `M${Math.round(X(k) * 10) / 10} ${base}V${Math.round(y * 10) / 10}`;
     }
-    body += `<path class="st" d="${hatch}" stroke-width="${wide ? 1.1 : 0.8}"/>`;
+    body += `<path class="st grow" d="${hatch}" stroke-width="${wide ? 1.1 : 0.8}"/>`;
     const ridge = smooth(avg.map((v, k) => [X(k), Y(v)]).filter((_, k) => k % 2 === 0 || k === n - 1));
-    body += `<path class="sa" d="${ridge}" fill="none" stroke-width="1.4" stroke-linejoin="round"/>`;
+    body += `<path class="sa draw" pathLength="1" d="${ridge}" fill="none" stroke-width="1.4" stroke-linejoin="round"/>`;
+    // A bright run that keeps travelling along the ridge.
+    body += `<path class="sa run" pathLength="1" d="${ridge}" fill="none" stroke-width="3" stroke-linecap="round" opacity=".9"/>`;
     body += `<path class="sh" d="M0 ${base + 0.5}H${w}" stroke-width="1"/>`;
     // month ticks
     days.forEach(([date], k) => {
@@ -418,7 +514,9 @@ function year(section) {
     const nw = measure(note, 'sans', 11);
     const nx = px + 10 + nw > w ? px - 10 - nw : px + 10;
     body += doc.text(note, { size: 11, x: nx, y: py - 4, cls: 'm' });
-    return doc.svg({ w, h: base + 24, label: `${stats.contributions} ${section.total}`, body, variant });
+    const css = '@keyframes run{from{stroke-dashoffset:.04}to{stroke-dashoffset:-1}}'
+      + '.run{stroke-dasharray:.035 2;stroke-dashoffset:.04;animation:run 6s cubic-bezier(.45,0,.55,1) 2.6s infinite}';
+    return doc.svg({ w, h: base + 24, label: `${stats.contributions} ${section.total}`, body, variant, css });
   });
 }
 
@@ -434,7 +532,9 @@ emit('footer', ({ variant, wide }) => {
     for (let x = from; x <= to; x += 6) pts.push([x, 22 + Math.sin(x / 19) * 2.2 * Math.min(1, (Math.min(x - from, to - x) / 60))]);
     return smooth(pts);
   };
-  let body = `<path class="sh" fill="none" stroke-width="1" d="${wave(0, w / 2 - gap)}${wave(w / 2 + gap, w)}"/>`;
+  const waves = `${wave(0, w / 2 - gap)}${wave(w / 2 + gap, w)}`;
+  let body = `<path class="sh" fill="none" stroke-width="1" d="${waves}"/>`;
+  body += `<path class="sa flow" fill="none" stroke-width="1" stroke-dasharray="4 8" opacity=".45" d="${waves}"/>`;
   body += doc.text(text, { f: 'mono', size: 9.5, x: w / 2, y: 25.5, cls: 'f', anchor: 'middle', ls: 1.2 });
   body += doc.text(`REFRESHED ${today}`, { f: 'mono', size: 8, x: w / 2, y: 46, cls: 'f', anchor: 'middle', ls: 1 });
   return doc.svg({ w, h: 54, label: text, body, variant });

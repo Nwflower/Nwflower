@@ -22,6 +22,7 @@ const PALETTE = {
 
 function rules(c) {
   return [
+    `svg{--acc:${c.acc};--topo:${c.topo};--topoIdx:${c.topoIdx};--river:${c.river}}`,
     `.i{fill:${c.ink}}.m{fill:${c.mute}}.f{fill:${c.faint}}.a{fill:${c.acc}}.p{fill:${c.paper}}`,
     `.sh{stroke:${c.hair}}.si{stroke:${c.ink}}.sm{stroke:${c.mute}}.sf{stroke:${c.faint}}.sa{stroke:${c.acc}}`,
     `.ss{stroke:${c.accSoft}}.st{stroke:${c.topo}}.sx{stroke:${c.topoIdx}}.sr{stroke:${c.river}}`,
@@ -35,7 +36,19 @@ const MOTION = [
   '.ping{transform-box:fill-box;transform-origin:center;animation:ping 3.6s ease-out infinite}',
   '@keyframes rise{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}',
   '.in{animation:rise .8s cubic-bezier(.2,.7,.2,1) both}',
-  '@media (prefers-reduced-motion:reduce){.flow,.ping,.in{animation:none}}',
+  // A glint runs down the contours from the summits, level by level, like a wave going out.
+  '@keyframes rip{0%,24%,100%{stroke:var(--base)}6%{stroke:var(--acc)}}',
+  '.rip{animation:rip 7s ease-in-out infinite}',
+  // A survey line sweeping across the sheet.
+  '@keyframes scan{0%{transform:translateX(0);opacity:0}8%,86%{opacity:1}100%{transform:translateX(var(--scan));opacity:0}}',
+  '.scan{animation:scan 9s cubic-bezier(.45,0,.55,1) infinite}',
+  // Lines drawn in once (path needs pathLength="1"), bars grown from the baseline.
+  '@keyframes draw{to{stroke-dashoffset:0}}',
+  '.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.4s cubic-bezier(.4,.1,.2,1) .2s forwards}',
+  '@keyframes grow{from{transform:scaleY(0)}to{transform:none}}',
+  '.grow{transform-box:fill-box;transform-origin:50% 100%;animation:grow 1.6s cubic-bezier(.2,.7,.2,1) both}',
+  '@keyframes drift{to{transform:translateX(var(--period))}}',
+  '.drift{animation:drift 7s linear infinite}',
 ].join('');
 
 export function themeStyle(variant) {
@@ -77,7 +90,8 @@ export class Doc {
   }
 
   // anchor: start | middle | end. ls: letter spacing in px.
-  text(str, { f = 'sans', size = 14, x = 0, y = 0, cls = 'i', anchor = 'start', ls = 0, extra = '' } = {}) {
+  // each(i): optional attributes for a group around glyph i, for per-letter animation.
+  text(str, { f = 'sans', size = 14, x = 0, y = 0, cls = 'i', anchor = 'start', ls = 0, extra = '', each = null } = {}) {
     str = String(str);
     const width = measure(str, f, size, ls);
     let x0 = x;
@@ -90,7 +104,8 @@ export class Doc {
       const hit = glyphOf(f, ch);
       if (hit) {
         const s = size / hit.upm;
-        uses.push(`<use href="#${this.glyphId(hit.name, ch)}" transform="translate(${r2(pen)} 0) scale(${r2(s * 1000) / 1000})"/>`);
+        const use = `<use href="#${this.glyphId(hit.name, ch)}" transform="translate(${r2(pen)} 0) scale(${r2(s * 1000) / 1000})"/>`;
+        uses.push(each ? `<g ${each(uses.length)}>${use}</g>` : use);
         pen += hit.g[0] * s + ls;
       } else {
         pen += 0.3 * size + ls;
@@ -99,10 +114,10 @@ export class Doc {
     return `<g class="${cls}" transform="translate(${r2(x0)} ${r2(y)})"${extra}>${uses.join('')}</g>`;
   }
 
-  svg({ w, h, label, body, variant = 'light', defs = '' }) {
+  svg({ w, h, label, body, variant = 'light', defs = '', css = '' }) {
     const glyphs = [...this.defs.values()].join('');
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}">`
-      + `<title>${esc(label)}</title><style>${themeStyle(variant)}</style>`
+      + `<title>${esc(label)}</title><style>${themeStyle(variant)}${css}</style>`
       + `<defs>${glyphs}${defs}</defs>${body}</svg>\n`;
   }
 }
