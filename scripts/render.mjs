@@ -5,7 +5,7 @@
 import { readFile, writeFile, rm, mkdir } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import {
-  Doc, wrap, measure, fmt, esc, star, fork, tri, terrain, contours, stream, smooth,
+  Doc, wrap, measure, fmt, esc, starFill, fork, tri, terrain, contours, stream, smooth,
 } from './lib.mjs';
 
 const root = new URL('..', import.meta.url);
@@ -120,18 +120,18 @@ function mapLayer(doc, { x0, y0, w, h, lift }) {
     const [sx, sy] = summit(p);
     const name = short(p.repo).toUpperCase();
     const label = `${name}  ${fmt(repo(p.repo).stars)}`;
-    const lw = measure(label, 'mono', 9, 0.6);
-    const tries = [[sx + 9, sy], [sx - 9 - lw, sy], [sx - lw / 2, sy + 17], [sx - lw / 2, sy - 12]];
-    const fits = ([lx, ly]) => lx > x0 + 4 && lx + lw < x0 + w - 4 && ly - 10 > y0 && ly + 4 < y0 + h;
-    const [lx, ly] = tries.find((t) => fits(t) && !overlaps({ x: t[0] - 2, y: t[1] - 10, w: lw + 4, h: 14 })) ?? tries[0];
-    taken.push({ x: lx - 2, y: ly - 10, w: lw + 4, h: 14 }, { x: sx - 6, y: sy - 6, w: 12, h: 12 });
+    const lw = measure(label, 'mono', 10.5, 0.6);
+    const tries = [[sx + 10, sy + 1], [sx - 10 - lw, sy + 1], [sx - lw / 2, sy + 19], [sx - lw / 2, sy - 13]];
+    const fits = ([lx, ly]) => lx > x0 + 4 && lx + lw < x0 + w - 4 && ly - 12 > y0 && ly + 4 < y0 + h;
+    const [lx, ly] = tries.find((t) => fits(t) && !overlaps({ x: t[0] - 2, y: t[1] - 12, w: lw + 4, h: 16 })) ?? tries[0];
+    taken.push({ x: lx - 2, y: ly - 12, w: lw + 4, h: 16 }, { x: sx - 6, y: sy - 6, w: 12, h: 12 });
     flat += `<g class="in" style="animation-delay:${(0.6 + k * 0.3).toFixed(1)}s">`;
     if (k === 0) flat += `<circle class="ping sa" cx="${sx}" cy="${sy}" r="13" fill="none" stroke-width="1"/>`;
     flat += `<circle class="p" cx="${sx}" cy="${sy - 0.5}" r="6.5" opacity=".85"/>`;
     flat += tri(sx, sy, k === 0 ? 'a' : 'm', k === 0 ? 4.6 : 3.6);
-    flat += `<rect class="p" x="${lx - 2}" y="${ly - 10}" width="${lw + 4}" height="13" opacity=".8"/>`;
-    flat += doc.text(name, { f: 'mono', size: 9, x: lx, y: ly, cls: k === 0 ? 'i' : 'm', ls: 0.6 });
-    flat += doc.text(fmt(repo(p.repo).stars), { f: 'mono', size: 9, x: lx + lw, y: ly, cls: 'a', anchor: 'end', ls: 0.6 });
+    flat += `<rect class="p" x="${lx - 2}" y="${ly - 12}" width="${lw + 4}" height="15" opacity=".8"/>`;
+    flat += doc.text(name, { f: 'mono', size: 10.5, x: lx, y: ly, cls: k === 0 ? 'i' : 'm', ls: 0.6 });
+    flat += doc.text(fmt(repo(p.repo).stars), { f: 'mono', size: 10.5, x: lx + lw, y: ly, cls: 'y', anchor: 'end', ls: 0.6 });
     flat += '</g>';
   });
   flat += `<g class="scan" style="--scan:${w + 60}px"><rect x="${x0 - 60}" y="${y0}" width="60" height="${h}" fill="url(#sg)"/>`
@@ -147,7 +147,6 @@ function mapLayer(doc, { x0, y0, w, h, lift }) {
   const nx = x0 + w - 18; const ny = y0 + 18;
   frame += `<path d="M${nx} ${ny + 13}V${ny}m-3 4 3-4 3 4"/></g>`;
   frame += doc.text('N', { f: 'mono', size: 8.5, x: nx, y: ny + 23, cls: 'f', anchor: 'middle' });
-  frame += doc.text(config.sheet, { f: 'mono', size: 8, x: x0 + w - 7, y: y0 + h - 8, cls: 'f', anchor: 'end', ls: 1 });
 
   const clip = `<clipPath id="c"><rect x="${x0}" y="${y0}" width="${w}" height="${h}"/></clipPath>`
     + '<linearGradient id="sg" x1="0" x2="1"><stop class="ga" offset="0" stop-opacity="0"/><stop class="ga" offset="1" stop-opacity=".16"/></linearGradient>';
@@ -187,21 +186,22 @@ function nameBlock(doc, { y, size, ls, handleSize }) {
 }
 const r = (v) => Math.round(v * 100) / 100;
 
-function statRow(doc, { x, y, max }) {
+function statRow(doc, { x, y, max, size = 19 }) {
   const items = [
-    [fmt(stats.stars), config.stats.stars],
-    [String(stats.repos), config.stats.repos],
-    [fmt(stats.contributions), config.stats.contributions],
+    [fmt(stats.stars), config.stats.stars, 'y'],
+    [String(stats.repos), config.stats.repos, 'i'],
+    [fmt(stats.contributions), config.stats.contributions, 'i'],
   ];
+  const ls = size * 0.6;
   let out = '';
   let cx = x; let cy = y;
-  for (const [num, label] of items) {
-    const nw = measure(num, 'mono', 15, 0);
-    const lw = measure(label, 'mono', 8.5, 1);
-    if (cx > x && cx + nw + 6 + lw > x + max) { cx = x; cy += 24; }
-    out += doc.text(num, { f: 'mono', size: 15, x: cx, y: cy, cls: 'i' });
-    out += doc.text(label, { f: 'mono', size: 8.5, x: cx + nw + 6, y: cy - 0.5, cls: 'f', ls: 1 });
-    cx += nw + 6 + lw + 24;
+  for (const [num, label, cls] of items) {
+    const nw = measure(num, 'mono', size);
+    const lw = measure(label, 'mono', ls, 1.2);
+    if (cx > x && cx + nw + 7 + lw > x + max) { cx = x; cy += size + 12; }
+    out += doc.text(num, { f: 'mono', size, x: cx, y: cy, cls });
+    out += doc.text(label, { f: 'mono', size: ls, x: cx + nw + 7, y: cy - 1, cls: 'f', ls: 1.2 });
+    cx += nw + 7 + lw + 28;
   }
   return { out, bottom: cy };
 }
@@ -211,62 +211,49 @@ emit('hero', ({ variant, wide }) => {
   const step = (k) => `</g><g class="in" style="animation-delay:${(0.5 + k * 0.12).toFixed(2)}s">`;
   if (wide) {
     const map = mapLayer(doc, { x0: 450, y0: 10, w: 450, h: 230, lift: 84 });
-    const nm = nameBlock(doc, { y: 88, size: 50, ls: 5, handleSize: 13 });
-    let body = `${map.body}<g class="in">`;
-    body += doc.text(config.coords, { f: 'mono', size: 10, x: 0, y: 26, cls: 'f', ls: 1.6 });
-    body += `</g>${nm.body}<g>`;
+    const nm = nameBlock(doc, { y: 82, size: 56, ls: 5, handleSize: 15 });
+    let body = `${map.body}${nm.body}<g>`;
     body += step(2);
-    const zh = wrap(config.taglineZh, 'sans', 16, 430);
-    zh.forEach((line, k) => { body += doc.text(line, { size: 16, x: 0, y: 128 + k * 26, cls: 'm' }); });
-    let y = 128 + zh.length * 26 - 2;
-    body += step(3);
-    const en = wrap(config.taglineEn, 'mono', 10.5, 420);
-    en.forEach((line, k) => { body += doc.text(line, { f: 'mono', size: 10.5, x: 0, y: y + k * 15, cls: 'f' }); });
-    y += en.length * 15 + 26;
+    const zh = wrap(config.taglineZh, 'sans', 18.5, 430);
+    zh.forEach((line, k) => { body += doc.text(line, { size: 18.5, x: 0, y: 134 + k * 30, cls: 'm' }); });
+    const y = 134 + (zh.length - 1) * 30 + 62;
     body += step(4) + statRow(doc, { x: 0, y, max: 440 }).out;
     body += '</g>';
     return doc.svg({ w: W, h: 250, label: `${config.name} · ${config.user}`, body, variant, defs: map.defs + nm.defs, css: map.css + nm.css });
   }
-  const map = mapLayer(doc, { x0: 0, y0: 4, w: N, h: 180, lift: 64 });
-  const nm = nameBlock(doc, { y: 258, size: 42, ls: 4, handleSize: 12 });
-  let body = `${map.body}<g class="in">`;
-  body += doc.text(config.coords, { f: 'mono', size: 9.5, x: 0, y: 212, cls: 'f', ls: 1.4 });
-  body += `</g>${nm.body}<g>`;
+  const map = mapLayer(doc, { x0: 0, y0: 4, w: N, h: 184, lift: 64 });
+  const nm = nameBlock(doc, { y: 252, size: 48, ls: 4, handleSize: 14 });
+  let body = `${map.body}${nm.body}<g>`;
   body += step(2);
-  let y = 294;
-  const zh = wrap(config.taglineZh, 'sans', 15, N - 6);
-  zh.forEach((line, k) => { body += doc.text(line, { size: 15, x: 0, y: y + k * 24, cls: 'm' }); });
-  y += zh.length * 24 - 2;
-  body += step(3);
-  const en = wrap(config.taglineEn, 'mono', 10, N - 10);
-  en.forEach((line, k) => { body += doc.text(line, { f: 'mono', size: 10, x: 0, y: y + k * 14, cls: 'f' }); });
-  y += en.length * 14 + 26;
-  const row = statRow(doc, { x: 0, y, max: N });
+  let y = 300;
+  const zh = wrap(config.taglineZh, 'sans', 18, N - 6);
+  zh.forEach((line, k) => { body += doc.text(line, { size: 18, x: 0, y: y + k * 29, cls: 'm' }); });
+  y += (zh.length - 1) * 29 + 52;
+  const row = statRow(doc, { x: 0, y, max: N, size: 18 });
   body += step(4) + `${row.out}</g>`;
-  return doc.svg({ w: N, h: row.bottom + 12, label: `${config.name} · ${config.user}`, body, variant, defs: map.defs + nm.defs, css: map.css + nm.css });
+  return doc.svg({ w: N, h: row.bottom + 14, label: `${config.name} · ${config.user}`, body, variant, defs: map.defs + nm.defs, css: map.css + nm.css });
 });
 
 // ---------------------------------------------------------------- section labels
-function label(section, right = '') {
+// stars: an optional total shown at the right, in the star colour.
+function label(section, stars = null) {
   emit(`label-${section.id}`, ({ variant, wide }) => {
     const doc = new Doc();
     const w = wide ? W : N;
-    const y = 30;
-    let body = doc.text(section.no, { f: 'mono', size: 11, x: 0, y, cls: 'a', ls: 1 });
-    body += doc.text(section.zh, { f: 'medium', size: 16, x: 30, y: y + 0.5, cls: 'i' });
-    let x = 30 + measure(section.zh, 'medium', 16) + 12;
-    if (wide || x + measure(section.en, 'mono', 9, 1.4) < w - 40) {
-      body += doc.text(section.en, { f: 'mono', size: 9, x, y: y - 0.5, cls: 'f', ls: 1.4 });
-      x += measure(section.en, 'mono', 9, 1.4) + 14;
-    }
+    const y = 34;
+    let body = doc.text(section.no, { f: 'mono', size: 13, x: 0, y, cls: 'a', ls: 1 });
+    body += doc.text(section.zh, { f: 'medium', size: 21, x: 34, y: y + 1, cls: 'i' });
+    const x = 34 + measure(section.zh, 'medium', 21) + 16;
     let end = w;
-    if (right && wide) {
-      body += doc.text(right, { f: 'mono', size: 9, x: w, y: y - 0.5, cls: 'f', anchor: 'end', ls: 1 });
-      end = w - measure(right, 'mono', 9, 1) - 12;
+    if (stars !== null) {
+      const t = fmt(stars);
+      const tw = measure(t, 'mono', 14);
+      body += starFill(w - tw - 19, y + 0.5, 14);
+      body += doc.text(t, { f: 'mono', size: 14, x: w, y: y + 0.5, cls: 'y', anchor: 'end' });
+      end = w - tw - 32;
     }
-    body += `<path class="sh" d="M${x} ${y - 4}H${end}" stroke-width="1"/>`;
-    body += `<path class="sf" d="M${end} ${y - 7}v6" stroke-width="1"/>`;
-    return doc.svg({ w, h: 44, label: `${section.zh} · ${section.en}`, body, variant });
+    body += `<path class="sh" d="M${x} ${y - 6}H${end}" stroke-width="1"/>`;
+    return doc.svg({ w, h: 52, label: `${section.zh} · ${section.en}`, body, variant });
   });
 }
 
@@ -314,25 +301,36 @@ function macInWindows(doc, { x, y, s }) {
   return { body: out, css };
 }
 
-function meta(doc, full, { x, y, end = false, size = 11 }) {
+// Stars (gold), forks, then language and release.
+function meta(doc, full, { x, y, size = 15 }) {
   const r = repo(full);
-  const parts = [];
-  if (r.language) parts.push(r.language);
-  if (r.release) parts.push(r.release.tag);
-  const tail = parts.join(' · ');
-  const starW = 12 + 5 + measure(fmt(r.stars), 'mono', size);
-  const forkW = r.forks ? 12 + 5 + measure(fmt(r.forks), 'mono', size) + 14 : 0;
-  const tailW = tail ? measure(tail, 'mono', size - 1) + 16 : 0;
-  let cx = end ? x - (starW + forkW + tailW) : x;
-  let out = star(cx, y - 10, 'sf');
-  out += doc.text(fmt(r.stars), { f: 'mono', size, x: cx + 17, y, cls: 'i' });
-  cx += starW + 14;
+  const tail = [r.language, r.release?.tag].filter(Boolean).join(' · ');
+  let cx = x;
+  let out = starFill(cx, y, size);
+  out += doc.text(fmt(r.stars), { f: 'mono', size, x: cx + size + 5, y, cls: 'y' });
+  cx += size + 5 + measure(fmt(r.stars), 'mono', size) + 20;
   if (r.forks) {
-    out += fork(cx, y - 10.5, 'sf');
-    out += doc.text(fmt(r.forks), { f: 'mono', size, x: cx + 17, y, cls: 'm' });
-    cx += forkW;
+    out += fork(cx, y - size * 0.8, 'sm', size / 13);
+    out += doc.text(fmt(r.forks), { f: 'mono', size, x: cx + size + 4, y, cls: 'm' });
+    cx += size + 4 + measure(fmt(r.forks), 'mono', size) + 20;
   }
-  if (tail) out += doc.text(tail, { f: 'mono', size: size - 1, x: cx + (r.forks ? 2 : 2), y, cls: 'f' });
+  if (tail) out += doc.text(tail, { f: 'mono', size: size - 2, x: cx, y, cls: 'f' });
+  return out;
+}
+
+// Right-hand column of a row: the star count once there are some to speak of, else the language.
+function starCell(doc, r, { x, y, size, sub = null, subSize }) {
+  let out = '';
+  const starred = r.stars >= 10;
+  if (starred) {
+    const t = fmt(r.stars);
+    out += starFill(x - measure(t, 'mono', size) - size - 4, y, size);
+    out += doc.text(t, { f: 'mono', size, x, y, cls: 'y', anchor: 'end' });
+  } else if (r.language) {
+    out += doc.text(r.language, { f: 'mono', size: size - 3, x, y: y - 1, cls: 'm', anchor: 'end' });
+  }
+  const tail = sub ?? [starred ? r.language : null, r.release?.tag].filter(Boolean).join(' · ');
+  if (tail && subSize) out += doc.text(tail, { f: 'mono', size: subSize, x, y: y + 29, cls: 'f', anchor: 'end' });
   return out;
 }
 
@@ -343,14 +341,12 @@ function featured(section) {
     const name = short(f.repo);
     if (wide) {
       let body = '<g class="in">';
-      body += doc.text(f.kicker, { f: 'mono', size: 10, x: 0, y: 30, cls: 'a', ls: 1.6 });
-      body += doc.text(name, { f: 'medium', size: 34, x: -1, y: 74, cls: 'i' });
-      const zh = wrap(f.zh, 'sans', 16, 500);
-      zh.forEach((line, k) => { body += doc.text(line, { size: 16, x: 0, y: 108 + k * 24, cls: 'm' }); });
-      let y = 108 + zh.length * 24 - 2;
-      body += doc.text(f.en, { f: 'mono', size: 10.5, x: 0, y, cls: 'f' });
-      y += 36;
-      body += meta(doc, f.repo, { x: 0, y, size: 12 });
+      body += doc.text(f.kicker, { f: 'mono', size: 12, x: 0, y: 34, cls: 'a', ls: 1.6 });
+      body += doc.text(name, { f: 'medium', size: 42, x: -1, y: 86, cls: 'i' });
+      const zh = wrap(f.zh, 'sans', 18.5, 540);
+      zh.forEach((line, k) => { body += doc.text(line, { size: 18.5, x: 0, y: 124 + k * 28, cls: 'm' }); });
+      const y = 124 + (zh.length - 1) * 28 + 46;
+      body += meta(doc, f.repo, { x: 0, y, size: 16 });
       body += '</g>';
       const art = macInWindows(doc, { x: 610, y: 14, s: 1 });
       body += art.body;
@@ -358,109 +354,76 @@ function featured(section) {
     }
     const art = macInWindows(doc, { x: 1, y: 4, s: 0.8 });
     let body = art.body;
-    let y = 4 + 164 * 0.8 + 34;
-    body += doc.text(f.kicker, { f: 'mono', size: 9.5, x: 0, y, cls: 'a', ls: 1.4 });
-    y += 40;
-    body += doc.text(name, { f: 'medium', size: 30, x: -1, y, cls: 'i' });
-    y += 32;
-    const zh = wrap(f.zh, 'sans', 15, N - 4);
-    zh.forEach((line, k) => { body += doc.text(line, { size: 15, x: 0, y: y + k * 23, cls: 'm' }); });
-    y += zh.length * 23 - 3;
-    const en = wrap(f.en, 'mono', 10, N - 6);
-    en.forEach((line, k) => { body += doc.text(line, { f: 'mono', size: 10, x: 0, y: y + k * 14, cls: 'f' }); });
-    y += en.length * 14 + 26;
-    body += meta(doc, f.repo, { x: 0, y, size: 11.5 });
-    return doc.svg({ w: N, h: y + 12, label: `${name}: ${f.zh}`, body, variant, css: art.css });
+    let y = 4 + 164 * 0.8 + 38;
+    body += doc.text(f.kicker, { f: 'mono', size: 12, x: 0, y, cls: 'a', ls: 1.4 });
+    y += 46;
+    body += doc.text(name, { f: 'medium', size: 38, x: -1, y, cls: 'i' });
+    y += 38;
+    const zh = wrap(f.zh, 'sans', 18, N - 4);
+    zh.forEach((line, k) => { body += doc.text(line, { size: 18, x: 0, y: y + k * 28, cls: 'm' }); });
+    y += (zh.length - 1) * 28 + 42;
+    body += meta(doc, f.repo, { x: 0, y, size: 16 });
+    return doc.svg({ w: N, h: y + 14, label: `${name}: ${f.zh}`, body, variant, css: art.css });
   });
 }
 
 // ---------------------------------------------------------------- work rows
-function work(w, index) {
+function work(w) {
   emit(`work-${short(w.repo).toLowerCase()}`, ({ variant, wide }) => {
     const doc = new Doc();
     const name = short(w.repo);
     const r = repo(w.repo);
-    const no = String(index + 1).padStart(2, '0');
     if (wide) {
       let body = '<g class="in">';
-      body += doc.text(no, { f: 'mono', size: 10, x: 0, y: 29, cls: 'f', ls: 0.5 });
-      body += doc.text(name, { f: 'medium', size: 18, x: 36, y: 30, cls: 'i' });
-      body += doc.text(w.kicker, { f: 'mono', size: 9, x: 36 + measure(name, 'medium', 18) + 12, y: 29, cls: 'a', ls: 1.3 });
-      body += doc.text(w.zh, { size: 14, x: 36, y: 56, cls: 'm' });
-      body += doc.text(w.en, { f: 'mono', size: 10, x: 36, y: 76, cls: 'f' });
-      // right column: stars once there are some to speak of, else the language
-      const starred = r.stars >= 10;
-      if (starred) {
-        body += star(W - 17 - measure(fmt(r.stars), 'mono', 15), 18, 'sf');
-        body += doc.text(fmt(r.stars), { f: 'mono', size: 15, x: W, y: 30, cls: 'i', anchor: 'end' });
-      } else if (r.language) {
-        body += doc.text(r.language, { f: 'mono', size: 12, x: W, y: 29, cls: 'm', anchor: 'end' });
-      }
-      const tail = [starred ? r.language : null, r.release?.tag].filter(Boolean).join(' · ');
-      if (tail) body += doc.text(tail, { f: 'mono', size: 9.5, x: W, y: 55, cls: 'f', anchor: 'end' });
+      body += doc.text(name, { f: 'medium', size: 22, x: 0, y: 34, cls: 'i' });
+      body += doc.text(w.kicker, { f: 'mono', size: 12, x: measure(name, 'medium', 22) + 14, y: 33, cls: 'a', ls: 1.2 });
+      body += doc.text(w.zh, { size: 17, x: 0, y: 66, cls: 'm' });
+      body += starCell(doc, r, { x: W, y: 34, size: 18, subSize: 13 });
       body += '</g>';
-      body += `<path class="sh" d="M36 95.5H${W}" stroke-width="1"/>`;
-      return doc.svg({ w: W, h: 96, label: `${name}: ${w.zh}`, body, variant });
+      body += `<path class="sh" d="M0 87.5H${W}" stroke-width="1"/>`;
+      return doc.svg({ w: W, h: 88, label: `${name}: ${w.zh}`, body, variant });
     }
-    let body = doc.text(no, { f: 'mono', size: 9.5, x: 0, y: 27, cls: 'f' });
-    body += doc.text(name, { f: 'medium', size: 17, x: 28, y: 28, cls: 'i' });
-    if (r.stars >= 10) {
-      body += star(N - 16 - measure(fmt(r.stars), 'mono', 13), 17, 'sf');
-      body += doc.text(fmt(r.stars), { f: 'mono', size: 13, x: N, y: 28, cls: 'i', anchor: 'end' });
-    } else if (r.language) {
-      body += doc.text(r.language, { f: 'mono', size: 10.5, x: N, y: 27, cls: 'm', anchor: 'end' });
-    }
-    body += doc.text(w.kicker, { f: 'mono', size: 8.5, x: 28, y: 47, cls: 'a', ls: 1.2 });
-    let y = 72;
-    const zh = wrap(w.zh, 'sans', 14, N - 30);
-    zh.forEach((line, k) => { body += doc.text(line, { size: 14, x: 28, y: y + k * 22, cls: 'm' }); });
-    y += zh.length * 22 - 3;
-    const en = wrap(w.en, 'mono', 9.5, N - 32);
-    en.forEach((line, k) => { body += doc.text(line, { f: 'mono', size: 9.5, x: 28, y: y + k * 13.5, cls: 'f' }); });
-    y += (en.length - 1) * 13.5 + 18;
-    body += `<path class="sh" d="M28 ${y + 0.5}H${N}" stroke-width="1"/>`;
+    let body = doc.text(name, { f: 'medium', size: 21, x: 0, y: 31, cls: 'i' });
+    body += starCell(doc, r, { x: N, y: 31, size: 17 });
+    body += doc.text(w.kicker, { f: 'mono', size: 12, x: 0, y: 56, cls: 'a', ls: 1.2 });
+    let y = 86;
+    const zh = wrap(w.zh, 'sans', 17.5, N);
+    zh.forEach((line, k) => { body += doc.text(line, { size: 17.5, x: 0, y: y + k * 27, cls: 'm' }); });
+    y += (zh.length - 1) * 27 + 22;
+    body += `<path class="sh" d="M0 ${y + 0.5}H${N}" stroke-width="1"/>`;
     return doc.svg({ w: N, h: y + 1, label: `${name}: ${w.zh}`, body, variant });
   });
 }
 
 // ---------------------------------------------------------------- contributions to others' repos
-function contrib(c, index, section) {
+function contrib(c, section) {
   emit(`contrib-${short(c.repo).toLowerCase()}`, ({ variant, wide }) => {
     const doc = new Doc();
     const [owner, name] = c.repo.split('/');
     const r = repo(c.repo);
     const role = section.role.replace('{n}', stats.merged[c.repo] ?? 0);
-    const no = String(index + 1).padStart(2, '0');
     if (wide) {
       let body = '<g class="in">';
-      body += doc.text(no, { f: 'mono', size: 10, x: 0, y: 28, cls: 'f', ls: 0.5 });
-      body += doc.text(`${owner}/`, { f: 'mono', size: 10.5, x: 36, y: 28.5, cls: 'f' });
-      let x = 36 + measure(`${owner}/`, 'mono', 10.5) + 2;
-      body += doc.text(name, { f: 'medium', size: 17, x, y: 29, cls: 'i' });
-      x += measure(name, 'medium', 17) + 12;
-      body += doc.text(role, { size: 11.5, x, y: 28.5, cls: 'a' });
-      body += doc.text(c.zh, { size: 13.5, x: 36, y: 54, cls: 'm' });
-      const room = W - 36 - 150;
-      const zw = measure(c.zh, 'sans', 13.5);
-      if (zw + 14 + measure(c.en, 'mono', 9.5) < room) body += doc.text(c.en, { f: 'mono', size: 9.5, x: 36 + zw + 14, y: 53.5, cls: 'f' });
-      body += star(W - 17 - measure(fmt(r.stars), 'mono', 15), 17, 'sf');
-      body += doc.text(fmt(r.stars), { f: 'mono', size: 15, x: W, y: 29, cls: 'i', anchor: 'end' });
-      if (r.language) body += doc.text(r.language, { f: 'mono', size: 9.5, x: W, y: 53, cls: 'f', anchor: 'end' });
+      body += doc.text(`${owner}/`, { f: 'mono', size: 13, x: 0, y: 33, cls: 'f' });
+      let x = measure(`${owner}/`, 'mono', 13) + 3;
+      body += doc.text(name, { f: 'medium', size: 21, x, y: 34, cls: 'i' });
+      x += measure(name, 'medium', 21) + 14;
+      body += doc.text(role, { size: 14, x, y: 33, cls: 'a' });
+      body += doc.text(c.zh, { size: 17, x: 0, y: 66, cls: 'm' });
+      body += starCell(doc, r, { x: W, y: 34, size: 18, sub: r.language ?? '', subSize: 13 });
       body += '</g>';
-      body += `<path class="sh" d="M36 73.5H${W}" stroke-width="1"/>`;
-      return doc.svg({ w: W, h: 74, label: `${c.repo}: ${c.zh} (${role})`, body, variant });
+      body += `<path class="sh" d="M0 87.5H${W}" stroke-width="1"/>`;
+      return doc.svg({ w: W, h: 88, label: `${c.repo}: ${c.zh} (${role})`, body, variant });
     }
-    let body = doc.text(no, { f: 'mono', size: 9.5, x: 0, y: 26, cls: 'f' });
-    body += doc.text(name, { f: 'medium', size: 16, x: 28, y: 27, cls: 'i' });
-    body += star(N - 16 - measure(fmt(r.stars), 'mono', 13), 16, 'sf');
-    body += doc.text(fmt(r.stars), { f: 'mono', size: 13, x: N, y: 27, cls: 'i', anchor: 'end' });
-    body += doc.text(`${owner}/`, { f: 'mono', size: 9, x: 28, y: 46, cls: 'f' });
-    body += doc.text(role, { size: 10.5, x: 28 + measure(`${owner}/`, 'mono', 9) + 10, y: 46, cls: 'a' });
-    let y = 70;
-    const zh = wrap(c.zh, 'sans', 13.5, N - 30);
-    zh.forEach((line, k) => { body += doc.text(line, { size: 13.5, x: 28, y: y + k * 21, cls: 'm' }); });
-    y += (zh.length - 1) * 21 + 16;
-    body += `<path class="sh" d="M28 ${y + 0.5}H${N}" stroke-width="1"/>`;
+    let body = doc.text(name, { f: 'medium', size: 20, x: 0, y: 31, cls: 'i' });
+    body += starCell(doc, r, { x: N, y: 31, size: 17 });
+    body += doc.text(`${owner}/`, { f: 'mono', size: 12.5, x: 0, y: 56, cls: 'f' });
+    body += doc.text(role, { size: 14, x: measure(`${owner}/`, 'mono', 12.5) + 10, y: 56, cls: 'a' });
+    let y = 86;
+    const zh = wrap(c.zh, 'sans', 17, N);
+    zh.forEach((line, k) => { body += doc.text(line, { size: 17, x: 0, y: y + k * 26, cls: 'm' }); });
+    y += (zh.length - 1) * 26 + 22;
+    body += `<path class="sh" d="M0 ${y + 0.5}H${N}" stroke-width="1"/>`;
     return doc.svg({ w: N, h: y + 1, label: `${c.repo}: ${c.zh} (${role})`, body, variant });
   });
 }
@@ -469,17 +432,13 @@ function contrib(c, index, section) {
 function chip(name, draw) {
   for (const variant of ['light', 'dark']) files.set(`chip-${name}-${variant}.svg`, draw(variant));
 }
-const H = 28;
-function textChip(slug, text, { accent = false } = {}) {
+const H = 36;
+function textChip(slug, text) {
   chip(slug, (variant) => {
     const doc = new Doc();
-    if (!accent) {
-      const w = Math.ceil(measure(text, 'sans', 12.5) + 4);
-      return doc.svg({ w, h: H, label: text, body: doc.text(text, { size: 12.5, x: 0, y: 18.5, cls: 'f' }), variant });
-    }
-    const w = Math.ceil(measure(text, 'mono', 11.5) + 24);
+    const w = Math.ceil(measure(text, 'mono', 14) + 32);
     let body = `<rect class="ss" x=".5" y=".5" width="${w - 1}" height="${H - 1}" rx="${(H - 1) / 2}" fill="none" stroke-width="1"/>`;
-    body += doc.text(text, { f: 'mono', size: 11.5, x: 12, y: 18, cls: 'a' });
+    body += doc.text(text, { f: 'mono', size: 14, x: 16, y: 23, cls: 'a' });
     return doc.svg({ w, h: H, label: text, body, variant });
   });
   return slug;
@@ -505,22 +464,18 @@ function year(section) {
   emit(`year`, ({ variant, wide }) => {
     const doc = new Doc();
     const w = wide ? W : N;
-    const base = wide ? 156 : 170;
-    const height = wide ? 82 : 76;
+    const totalSize = wide ? 46 : 42;
+    const base = wide ? 180 : 196;
+    const height = wide ? 88 : 80;
     const X = (k) => (k / (n - 1)) * (w - 2) + 1;
     const Y = (v) => base - (Math.sqrt(v / top)) * height;
     let body = '<g class="in">';
     const total = fmt(stats.contributions);
-    body += doc.text(total, { f: 'light', size: wide ? 36 : 32, x: -1, y: 42, cls: 'i' });
-    body += doc.text(section.total, { size: 13, x: measure(total, 'light', wide ? 36 : 32) + 8, y: 41, cls: 'm' });
+    body += doc.text(total, { f: 'light', size: totalSize, x: -1, y: 50, cls: 'i' });
+    body += doc.text(section.total, { size: 17, x: measure(total, 'light', totalSize) + 10, y: 49, cls: 'm' });
     const streakText = section.streak.replace('{n}', streak);
-    const range = `${days[0][0]} → ${days[n - 1][0]}`;
-    if (wide) {
-      body += doc.text(streakText, { size: 12.5, x: w, y: 28, cls: 'm', anchor: 'end' });
-      body += doc.text(range, { f: 'mono', size: 9, x: w, y: 45, cls: 'f', anchor: 'end', ls: 0.4 });
-    } else {
-      body += doc.text(`${streakText}  ·  ${range}`, { f: 'mono', size: 9, x: 0, y: 66, cls: 'f' });
-    }
+    if (wide) body += doc.text(streakText, { size: 16, x: w, y: 48, cls: 'm', anchor: 'end' });
+    else body += doc.text(streakText, { size: 15.5, x: 0, y: 80, cls: 'm' });
     body += '</g>';
     // hachures, every other day, then the ridge line
     let hatch = '';
@@ -530,27 +485,29 @@ function year(section) {
     }
     body += `<path class="st grow" d="${hatch}" stroke-width="${wide ? 1.1 : 0.8}"/>`;
     const ridge = smooth(avg.map((v, k) => [X(k), Y(v)]).filter((_, k) => k % 2 === 0 || k === n - 1));
-    body += `<path class="sa draw" pathLength="1" d="${ridge}" fill="none" stroke-width="1.4" stroke-linejoin="round"/>`;
+    body += `<path class="sa draw" pathLength="1" d="${ridge}" fill="none" stroke-width="1.6" stroke-linejoin="round"/>`;
     // A bright run that keeps travelling along the ridge.
-    body += `<path class="sa run" pathLength="1" d="${ridge}" fill="none" stroke-width="3" stroke-linecap="round" opacity=".9"/>`;
+    body += `<path class="sa run" pathLength="1" d="${ridge}" fill="none" stroke-width="3.4" stroke-linecap="round" opacity=".9"/>`;
     body += `<path class="sh" d="M0 ${base + 0.5}H${w}" stroke-width="1"/>`;
-    // month ticks
+    const monthSize = wide ? 11.5 : 11;
     days.forEach(([date], k) => {
       if (!date.endsWith('-01')) return;
       const m = +date.slice(5, 7) - 1;
-      body += `<path class="sf" d="M${Math.round(X(k))} ${base}v4" stroke-width="1"/>`;
-      if ((wide || m % 2 === 0) && X(k) + 3 + measure(MONTHS[m], 'mono', 8.5, 0.6) < w) body += doc.text(MONTHS[m], { f: 'mono', size: 8.5, x: X(k) + 3, y: base + 16, cls: 'f', ls: 0.6 });
+      body += `<path class="sf" d="M${Math.round(X(k))} ${base}v5" stroke-width="1"/>`;
+      if ((wide || m % 2 === 0) && X(k) + 4 + measure(MONTHS[m], 'mono', monthSize, 0.6) < w) {
+        body += doc.text(MONTHS[m], { f: 'mono', size: monthSize, x: X(k) + 4, y: base + 20, cls: 'f', ls: 0.6 });
+      }
     });
     // the summit of the year
     const px = X(peakAt); const py = Y(avg[peakAt]);
-    body += tri(px, py - 7, 'a', 4);
+    body += tri(px, py - 8, 'a', 5);
     const note = `${section.peak} · ${peakWeek}`;
-    const nw = measure(note, 'sans', 11);
-    const nx = px + 10 + nw > w ? px - 10 - nw : px + 10;
-    body += doc.text(note, { size: 11, x: nx, y: py - 4, cls: 'm' });
+    const nw = measure(note, 'sans', 14.5);
+    const nx = px + 12 + nw > w ? px - 12 - nw : px + 12;
+    body += doc.text(note, { size: 14.5, x: nx, y: py - 4, cls: 'm' });
     const css = '@keyframes run{from{stroke-dashoffset:.04}to{stroke-dashoffset:-1}}'
       + '.run{stroke-dasharray:.035 2;stroke-dashoffset:.04;animation:run 6s cubic-bezier(.45,0,.55,1) 2.6s infinite}';
-    return doc.svg({ w, h: base + 24, label: `${stats.contributions} ${section.total}`, body, variant, css });
+    return doc.svg({ w, h: base + 30, label: `${stats.contributions} ${section.total}`, body, variant, css });
   });
 }
 
@@ -559,19 +516,19 @@ emit('footer', ({ variant, wide }) => {
   const doc = new Doc();
   const w = wide ? W : N;
   const text = `${config.footer} · ${today.slice(0, 4)}`;
-  const tw = measure(text, 'mono', 9.5, 1.2);
-  const gap = tw / 2 + 18;
+  const size = wide ? 13 : 12;
+  const tw = measure(text, 'mono', size, 1.4);
+  const gap = tw / 2 + 20;
   const wave = (from, to) => {
     const pts = [];
-    for (let x = from; x <= to; x += 6) pts.push([x, 22 + Math.sin(x / 19) * 2.2 * Math.min(1, (Math.min(x - from, to - x) / 60))]);
+    for (let x = from; x <= to; x += 6) pts.push([x, 24 + Math.sin(x / 19) * 2.4 * Math.min(1, (Math.min(x - from, to - x) / 60))]);
     return smooth(pts);
   };
   const waves = `${wave(0, w / 2 - gap)}${wave(w / 2 + gap, w)}`;
   let body = `<path class="sh" fill="none" stroke-width="1" d="${waves}"/>`;
   body += `<path class="sa flow" fill="none" stroke-width="1" stroke-dasharray="4 8" opacity=".45" d="${waves}"/>`;
-  body += doc.text(text, { f: 'mono', size: 9.5, x: w / 2, y: 25.5, cls: 'f', anchor: 'middle', ls: 1.2 });
-  body += doc.text(`REFRESHED ${today}`, { f: 'mono', size: 8, x: w / 2, y: 46, cls: 'f', anchor: 'middle', ls: 1 });
-  return doc.svg({ w, h: 54, label: text, body, variant });
+  body += doc.text(text, { f: 'mono', size, x: w / 2, y: 28.5, cls: 'f', anchor: 'middle', ls: 1.4 });
+  return doc.svg({ w, h: 44, label: text, body, variant });
 });
 
 // ---------------------------------------------------------------- README
@@ -600,19 +557,18 @@ for (const section of config.sections) {
     const f = section.featured;
     const works = section.works ?? [];
     const total = [f, ...works].reduce((sum, w) => sum + repo(w.repo).stars, 0);
-    label(section, `★ ${fmt(total)}`);
+    label(section, total);
     featured(section);
     const slug = short(f.repo).toLowerCase();
-    // The featured card is 01; the rows under it carry on from 02.
-    const rows = works.map((w, k) => {
-      work(w, k + 1);
+    const rows = works.map((w) => {
+      work(w);
       return `\n  ${link(gh(w.repo), picture(`work-${short(w.repo).toLowerCase()}`, `${short(w.repo)}: ${w.zh} ${w.en}`))}`;
     });
     readme.push(`<p>\n  ${picture(`label-${section.id}`, `${section.zh} · ${section.en}`)}\n  ${link(gh(f.repo), picture(`featured-${slug}`, `${short(f.repo)}: ${f.zh} ${f.en}`))}${rows.join('')}\n</p>`);
   } else if (section.works) {
-    label(section, `${section.works.length} PROJECTS`);
-    const rows = section.works.map((w, k) => {
-      work(w, k);
+    label(section);
+    const rows = section.works.map((w) => {
+      work(w);
       return `  ${link(gh(w.repo), picture(`work-${short(w.repo).toLowerCase()}`, `${short(w.repo)}: ${w.zh} ${w.en}`))}`;
     });
     readme.push(`<p>\n  ${picture(`label-${section.id}`, `${section.zh} · ${section.en}`)}\n${rows.join('\n')}\n</p>`);
@@ -622,9 +578,9 @@ for (const section of config.sections) {
     const score = (c) => Math.log10(repo(c.repo).stars + 1) + 1.5 * Math.log10(Math.max(1, stats.merged[c.repo] ?? 0));
     const shown = section.repos.filter((c) => (stats.merged[c.repo] ?? 0) > 0 && score(c) >= section.gate.minScore)
       .sort((p, q) => score(q) - score(p));
-    label(section, `${stats.mergedTotal} MERGED PRS`);
-    const rows = shown.map((c, k) => {
-      contrib(c, k, section);
+    label(section);
+    const rows = shown.map((c) => {
+      contrib(c, section);
       const prs = `https://github.com/${c.repo}/pulls?q=${encodeURIComponent(`is:pr is:merged author:${config.user}`)}`;
       return `  ${link(prs, picture(`contrib-${short(c.repo).toLowerCase()}`, `${c.repo}: ${c.zh} ${c.en}`))}`;
     });
@@ -632,7 +588,7 @@ for (const section of config.sections) {
     const text = `${stats.mergedTotal} ${section.merged} ↗`;
     readme.push(`<p>\n  ${picture(`label-${section.id}`, `${section.zh} · ${section.en}`)}\n${rows.join('\n')}\n</p>`);
     readme.push('');
-    readme.push(`<p>\n  ${link(q, picture(`chip-${textChip('merged', text, { accent: true })}`, text, { narrow: false, height: H }))}\n</p>`);
+    readme.push(`<p>\n  ${link(q, picture(`chip-${textChip('merged', text)}`, text, { narrow: false, height: H }))}\n</p>`);
   } else if (section.id === 'year') {
     label(section);
     year(section);

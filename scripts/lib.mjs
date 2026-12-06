@@ -11,12 +11,12 @@ const PALETTE = {
   light: {
     ink: '#1f2328', mute: '#59636e', faint: '#8b949e', hair: '#d8dee4',
     acc: '#0b7d83', accSoft: '#b9dcdc', topo: '#d3dfdd', topoIdx: '#a9c3c0',
-    river: '#3b82c4', paper: '#ffffff',
+    river: '#3b82c4', paper: '#ffffff', gold: '#c07a06',
   },
   dark: {
     ink: '#e6edf3', mute: '#9da7b3', faint: '#6e7681', hair: '#2a3038',
     acc: '#4cc9bf', accSoft: '#1d4744', topo: '#1f3433', topoIdx: '#2f5250',
-    river: '#6cb1f0', paper: '#0d1117',
+    river: '#6cb1f0', paper: '#0d1117', gold: '#e3b341',
   },
 };
 
@@ -26,7 +26,7 @@ function rules(c) {
     `.i{fill:${c.ink}}.m{fill:${c.mute}}.f{fill:${c.faint}}.a{fill:${c.acc}}.p{fill:${c.paper}}`,
     `.sh{stroke:${c.hair}}.si{stroke:${c.ink}}.sm{stroke:${c.mute}}.sf{stroke:${c.faint}}.sa{stroke:${c.acc}}`,
     `.ss{stroke:${c.accSoft}}.st{stroke:${c.topo}}.sx{stroke:${c.topoIdx}}.sr{stroke:${c.river}}`,
-    `.ga{stop-color:${c.acc}}`,
+    `.ga{stop-color:${c.acc}}.y{fill:${c.gold}}.sy{stroke:${c.gold}}`,
   ].join('');
 }
 
@@ -171,8 +171,20 @@ export function star(x, y, cls = 'sf', s = 1) {
   return `<path class="${cls}" transform="translate(${r2(x)} ${r2(y)}) scale(${s})" d="M${pts.join('L')}Z" fill="none" stroke-width="1.1" stroke-linejoin="round"/>`;
 }
 
-export function fork(x, y, cls = 'sf') {
-  return `<g class="${cls}" transform="translate(${r2(x)} ${r2(y)})" fill="none" stroke-width="1.1" stroke-linecap="round">`
+// A filled star in the star colour, sized to sit beside text of the given size.
+export function starFill(x, baseline, size) {
+  const s = size / 13;
+  const pts = [];
+  for (let k = 0; k < 10; k += 1) {
+    const r = k % 2 ? 2.7 : 6.2;
+    const a = -Math.PI / 2 + (k * Math.PI) / 5;
+    pts.push(`${r2(6.2 + r * Math.cos(a))} ${r2(6.6 + r * Math.sin(a))}`);
+  }
+  return `<path class="y" stroke-linejoin="round" transform="translate(${r2(x)} ${r2(baseline - 11 * s)}) scale(${r2(s * 100) / 100})" d="M${pts.join('L')}Z"/>`;
+}
+
+export function fork(x, y, cls = 'sf', s = 1) {
+  return `<g class="${cls}" transform="translate(${r2(x)} ${r2(y)}) scale(${s})" fill="none" stroke-width="1.1" stroke-linecap="round">`
     + '<circle cx="3" cy="2.2" r="1.6"/><circle cx="9" cy="2.2" r="1.6"/><circle cx="6" cy="10.2" r="1.6"/>'
     + '<path d="M3 3.8v1.4q0 1.6 1.6 1.6h2.8q1.6 0 1.6-1.6V3.8M6 6.8v1.8"/></g>';
 }
