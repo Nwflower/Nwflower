@@ -1,0 +1,62 @@
+name: Refresh profile
+
+on:
+  schedule:
+    - cron: "23 */6 * * *" # every 6 hours
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "data/config.json"
+      - "scripts/**"
+      - "package.json"
+      - ".github/workflows/refresh.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-profile
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Only downloads fonts when the wording needs a character data/glyphs.json lacks.
+      - name: Update glyph cache
+        run: |
+          npm ci
+          node scripts/glyphs.mjs
+
+      - name: Fetch stats
+        run: node scripts/fetch.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Render SVGs
+        run: node scripts/render.mjs
+
+      # Two commits at most: the data and images, then the README pointed at that commit,
+      # so readers never get a cached older copy of an image.
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data assets
+          if git diff --cached --quiet; then
+            git checkout -- README.md
+            echo "nothing changed"
+            exit 0
+          fi
+          git commit -m "chore: refresh profile"
+          node scripts/render.mjs --pin
+          git add README.md
+          git diff --cached --quiet || git commit -m "chore: point the README at the new images"
+          git push

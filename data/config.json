@@ -1,0 +1,117 @@
+{
+  "user": "Nwflower",
+  "name": "千川白浪",
+  "coords": "39.90N  116.40E",
+  "sheet": "SHEET 01 · BEIJING",
+  "taglineZh": "我做桌面虚拟化和 AI 编程工具，\n喜欢把复杂的操作藏在简单的界面后面。",
+  "taglineEn": "Desktop virtualization and AI coding tools that keep complexity out of the way.",
+  "stats": {
+    "stars": "STARS",
+    "repos": "REPOS",
+    "contributions": "CONTRIBUTIONS / YR"
+  },
+  "peaks": [
+    { "repo": "Nwflower/Reims-Go", "x": 0.58, "y": 0.45 },
+    { "repo": "Nwflower/dsh-claude-style", "x": 0.3, "y": 0.7 },
+    { "repo": "Nwflower/dsh-chat-import", "x": 0.84, "y": 0.68 },
+    { "repo": "Nwflower/Atlas", "x": 0.42, "y": 0.2 }
+  ],
+  "sections": [
+    {
+      "id": "featured",
+      "no": "01",
+      "zh": "代表作",
+      "en": "FEATURED",
+      "featured": {
+        "repo": "Nwflower/Reims-Go",
+        "kicker": "DESKTOP VIRTUALIZATION",
+        "zh": "在 Windows 上运行带 GPU 加速的 macOS 虚拟机，开箱即用。",
+        "en": "Portable GPU-accelerated macOS virtual machines on Windows.",
+        "release": "最新版本",
+        "links": [
+          {
+            "text": "下载 Windows 版",
+            "href": "https://github.com/Nwflower/Reims-Go/releases/latest",
+            "strong": true
+          },
+          {
+            "text": "快速开始",
+            "href": "https://github.com/Nwflower/Reims-Go/blob/main/README.zh-CN.md#快速开始"
+          },
+          {
+            "text": "reims.dev",
+            "href": "https://reims.dev"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dsh",
+      "no": "02",
+      "zh": "DeepSeek Harness 工具",
+      "en": "DSH PLUGINS",
+      "works": [
+        {
+          "repo": "Nwflower/dsh-claude-style",
+          "kicker": "INTERFACE",
+          "zh": "为 DeepSeek Harness 复刻 Claude Code Desktop 的界面与交互。",
+          "en": "A Claude Code Desktop look and feel for DeepSeek Harness."
+        },
+        {
+          "repo": "Nwflower/dsh-chat-import",
+          "kicker": "SESSION MIGRATION",
+          "zh": "把 Claude Code、Codex 等 25+ 个工具的会话导入 DSH 接着聊。",
+          "en": "Import sessions from 25+ coding agents and pick them up in DSH."
+        },
+        {
+          "repo": "Nwflower/dsh-file-claim",
+          "kicker": "COLLABORATION",
+          "zh": "多个会话并行改同一工作区时，先认领文件，减少互相覆盖。",
+          "en": "Parallel sessions claim files first, so edits stop overwriting each other."
+        }
+      ]
+    },
+    {
+      "id": "more",
+      "no": "03",
+      "zh": "还有",
+      "en": "ELSEWHERE",
+      "groups": [
+        {
+          "label": "更早",
+          "repos": [
+            "Nwflower/Atlas",
+            "Nwflower/star-rail-atlas",
+            "Nwflower/flower-plugin",
+            "Nwflower/auto-plugin",
+            "Nwflower/genshin-atlas",
+            "Nwflower/zzz-atlas"
+          ]
+        },
+        {
+          "label": "也参与",
+          "repos": [
+            "steelbrain/reims-vgpu",
+            "steelbrain/qemu-reims-vgpu",
+            "zhu1090093659/dsh-web",
+            "Aa728848/dsh-chatgpt-subscription",
+            "hikariming/dsh-ee",
+            "ccch1mneyyy/dsh-TUI",
+            "CMHopeSunshine/LittlePaimon"
+          ],
+          "merged": "merged PRs"
+        }
+      ]
+    },
+    {
+      "id": "year",
+      "no": "04",
+      "zh": "这一年",
+      "en": "THE PAST YEAR",
+      "total": "次贡献",
+      "peak": "最忙的一周",
+      "streak": "最长连续 {n} 天"
+    }
+  ],
+  "footer": "千川白浪 · NWFLOWER"
+}

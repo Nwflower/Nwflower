@@ -1,0 +1,19 @@
+{
+  "name": "nwflower-profile",
+  "private": true,
+  "description": "GitHub profile README for @Nwflower: README.md and assets/*.svg are rendered from data/config.json",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "glyphs": "node scripts/glyphs.mjs",
+    "fetch": "node scripts/fetch.mjs",
+    "render": "node scripts/render.mjs",
+    "pin": "node scripts/render.mjs --pin",
+    "build": "node scripts/glyphs.mjs && node scripts/fetch.mjs && node scripts/render.mjs"
+  },
+  "devDependencies": {
+    "opentype.js": "^1.3.4"
+  }
+}
