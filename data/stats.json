@@ -1,9 +1,9 @@
 {
- "fetchedAt": "2026-12-08T16:12:49.864Z",
+ "fetchedAt": "2026-12-08T18:50:28.616Z",
  "followers": 93,
  "repos": 26,
- "stars": 4730,
- "contributions": 3946,
+ "stars": 4753,
+ "contributions": 3947,
  "days": [
   ["2025-12-07", 0],
   ["2025-12-08", 8],
@@ -371,7 +371,7 @@
   ["2026-12-05", 40],
   ["2026-12-06", 24],
   ["2026-12-07", 9],
-  ["2026-12-08", 1]
+  ["2026-12-08", 2]
  ],
  "mergedTotal": 51,
  "merged": {
@@ -404,7 +404,7 @@
  },
  "repoStats": {
   "Nwflower/Reims-Go": {
-   "stars": 3153,
+   "stars": 3173,
    "forks": 270,
    "language": "Go",
    "release": {
@@ -413,8 +413,8 @@
    }
   },
   "Nwflower/dsh-claude-style": {
-   "stars": 805,
-   "forks": 102,
+   "stars": 807,
+   "forks": 103,
    "language": "TypeScript",
    "release": {
     "tag": "v0.22.9",
@@ -422,8 +422,8 @@
    }
   },
   "Nwflower/dsh-chat-import": {
-   "stars": 341,
-   "forks": 54,
+   "stars": 342,
+   "forks": 55,
    "language": "JavaScript",
    "release": {
     "tag": "v0.26.9",
@@ -467,7 +467,7 @@
    }
   },
   "ccch1mneyyy/dsh-TUI": {
-   "stars": 8820,
+   "stars": 8826,
    "forks": 418,
    "language": "TypeScript",
    "release": {
@@ -485,7 +485,7 @@
    }
   },
   "steelbrain/reims-vgpu": {
-   "stars": 1019,
+   "stars": 1021,
    "forks": 151,
    "language": "Rust",
    "release": {
@@ -507,7 +507,7 @@
    "forks": 21,
    "language": "TypeScript",
    "release": {
-    "tag": "v1.24.0",
+    "tag": "v1.25.1",
     "at": "2026-12-08"
    }
   },
