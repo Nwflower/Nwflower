@@ -1,9 +1,9 @@
 {
- "fetchedAt": "2026-12-09T11:44:05.993Z",
- "followers": 96,
+ "fetchedAt": "2026-12-10T03:23:29.560Z",
+ "followers": 99,
  "repos": 27,
- "stars": 4927,
- "contributions": 3949,
+ "stars": 5062,
+ "contributions": 3953,
  "days": [
   ["2025-12-07", 0],
   ["2025-12-08", 8],
@@ -372,7 +372,8 @@
   ["2026-12-06", 24],
   ["2026-12-07", 9],
   ["2026-12-08", 2],
-  ["2026-12-09", 2]
+  ["2026-12-09", 6],
+  ["2026-12-10", 0]
  ],
  "mergedTotal": 51,
  "merged": {
@@ -405,8 +406,8 @@
  },
  "repoStats": {
   "Nwflower/Reims-Go": {
-   "stars": 3344,
-   "forks": 282,
+   "stars": 3470,
+   "forks": 289,
    "language": "Go",
    "release": {
     "tag": "v0.2.16",
@@ -414,7 +415,7 @@
    }
   },
   "Nwflower/dsh-claude-style": {
-   "stars": 810,
+   "stars": 818,
    "forks": 104,
    "language": "TypeScript",
    "release": {
@@ -427,8 +428,8 @@
    "forks": 55,
    "language": "JavaScript",
    "release": {
-    "tag": "v0.26.9",
-    "at": "2026-11-23"
+    "tag": "v0.26.10",
+    "at": "2026-12-09"
    }
   },
   "reims-go/reims-agent": {
@@ -447,7 +448,7 @@
    "release": null
   },
   "Nwflower/dsh-perf-lens": {
-   "stars": 0,
+   "stars": 1,
    "forks": 0,
    "language": "TypeScript",
    "release": null
@@ -459,8 +460,8 @@
    "release": null
   },
   "zhu1090093659/dsh-web": {
-   "stars": 10776,
-   "forks": 658,
+   "stars": 10781,
+   "forks": 657,
    "language": "TypeScript",
    "release": {
     "tag": "v0.4.24",
@@ -468,7 +469,7 @@
    }
   },
   "ccch1mneyyy/dsh-TUI": {
-   "stars": 8852,
+   "stars": 8865,
    "forks": 418,
    "language": "TypeScript",
    "release": {
@@ -486,8 +487,8 @@
    }
   },
   "steelbrain/reims-vgpu": {
-   "stars": 1030,
-   "forks": 151,
+   "stars": 1040,
+   "forks": 154,
    "language": "Rust",
    "release": {
     "tag": "2026-12-07.abc5591",
@@ -504,12 +505,12 @@
    }
   },
   "Aa728848/dsh-chatgpt-subscription": {
-   "stars": 116,
+   "stars": 114,
    "forks": 21,
    "language": "TypeScript",
    "release": {
-    "tag": "v1.26.1",
-    "at": "2026-12-09"
+    "tag": "v1.28.0",
+    "at": "2026-12-10"
    }
   },
   "steelbrain/qemu-reims-vgpu": {
