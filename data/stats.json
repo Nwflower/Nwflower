@@ -1,8 +1,8 @@
 {
- "fetchedAt": "2026-12-22T00:50:38.198Z",
- "followers": 115,
+ "fetchedAt": "2026-12-22T14:23:58.660Z",
+ "followers": 117,
  "repos": 27,
- "stars": 6792,
+ "stars": 6854,
  "contributions": 4029,
  "days": [
   ["2025-12-21", 0],
@@ -404,8 +404,8 @@
  },
  "repoStats": {
   "Nwflower/Reims-Go": {
-   "stars": 5105,
-   "forks": 419,
+   "stars": 5163,
+   "forks": 430,
    "language": "Go",
    "release": {
     "tag": "v0.3.0",
@@ -413,7 +413,7 @@
    }
   },
   "Nwflower/dsh-claude-style": {
-   "stars": 903,
+   "stars": 907,
    "forks": 118,
    "language": "TypeScript",
    "release": {
@@ -453,13 +453,13 @@
   },
   "Nwflower/Atlas": {
    "stars": 115,
-   "forks": 10,
+   "forks": 9,
    "language": "JavaScript",
    "release": null
   },
   "zhu1090093659/dsh-web": {
-   "stars": 10868,
-   "forks": 658,
+   "stars": 10874,
+   "forks": 657,
    "language": "TypeScript",
    "release": {
     "tag": "v0.4.33",
@@ -467,8 +467,8 @@
    }
   },
   "ccch1mneyyy/dsh-TUI": {
-   "stars": 9279,
-   "forks": 439,
+   "stars": 9304,
+   "forks": 440,
    "language": "TypeScript",
    "release": {
     "tag": "v0.21.3",
@@ -476,7 +476,7 @@
    }
   },
   "CMHopeSunshine/LittlePaimon": {
-   "stars": 1154,
+   "stars": 1155,
    "forks": 116,
    "language": "Python",
    "release": {
@@ -485,16 +485,16 @@
    }
   },
   "steelbrain/reims-vgpu": {
-   "stars": 1372,
-   "forks": 191,
+   "stars": 1389,
+   "forks": 193,
    "language": "Rust",
    "release": {
-    "tag": "2026-12-14.9260837",
-    "at": "2026-12-14"
+    "tag": "2026-12-22.6f5b0c8",
+    "at": "2026-12-22"
    }
   },
   "hikariming/dsh-ee": {
-   "stars": 196,
+   "stars": 197,
    "forks": 39,
    "language": "Go",
    "release": {
@@ -503,12 +503,12 @@
    }
   },
   "Aa728848/dsh-chatgpt-subscription": {
-   "stars": 124,
-   "forks": 24,
+   "stars": 127,
+   "forks": 25,
    "language": "TypeScript",
    "release": {
-    "tag": "v2.0.0",
-    "at": "2026-12-21"
+    "tag": "v2.3.0",
+    "at": "2026-12-22"
    }
   },
   "steelbrain/qemu-reims-vgpu": {
@@ -524,7 +524,7 @@
    "release": null
   },
   "zhu1090093659/dsh-pet": {
-   "stars": 78,
+   "stars": 79,
    "forks": 18,
    "language": "TypeScript",
    "release": {
