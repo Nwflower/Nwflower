@@ -1,9 +1,9 @@
 {
- "fetchedAt": "2026-12-25T06:31:51.755Z",
+ "fetchedAt": "2026-12-25T18:51:53.209Z",
  "followers": 119,
  "repos": 27,
- "stars": 7161,
- "contributions": 4070,
+ "stars": 7238,
+ "contributions": 4116,
  "days": [
   ["2025-12-21", 0],
   ["2025-12-22", 3],
@@ -374,9 +374,9 @@
   ["2026-12-22", 4],
   ["2026-12-23", 1],
   ["2026-12-24", 11],
-  ["2026-12-25", 9]
+  ["2026-12-25", 55]
  ],
- "mergedTotal": 51,
+ "mergedTotal": 54,
  "merged": {
   "Aa728848/dsh-chatgpt-subscription": 7,
   "awesome-dsh-plugin/awesome-dsh-plugin": 4,
@@ -384,11 +384,13 @@
   "AdamPlatin123/dsh-plugin-radar": 4,
   "Entropy-Increase-Team/WeGame-GameModules": 4,
   "Amres-1696/SectionedTooltips": 3,
+  "reims-go/reims-vgpu": 2,
   "hikariming/dsh-ee": 2,
   "zhu1090093659/dsh-pet": 2,
   "calderbuild/awesome-deepseek-harness": 2,
   "Dominic789654/awesome-deepseek-harness": 2,
   "Violetzx/CCB": 2,
+  "reims-go/qemu-reims-vgpu": 1,
   "steelbrain/reims-vgpu": 1,
   "steelbrain/qemu-reims-vgpu": 1,
   "Entropy-Increase-Team/skinloom": 1,
@@ -407,8 +409,8 @@
  },
  "repoStats": {
   "Nwflower/Reims-Go": {
-   "stars": 5455,
-   "forks": 447,
+   "stars": 5528,
+   "forks": 451,
    "language": "Go",
    "release": {
     "tag": "v0.3.1",
@@ -416,7 +418,7 @@
    }
   },
   "Nwflower/dsh-claude-style": {
-   "stars": 920,
+   "stars": 923,
    "forks": 123,
    "language": "TypeScript",
    "release": {
@@ -425,12 +427,12 @@
    }
   },
   "Nwflower/dsh-chat-import": {
-   "stars": 351,
+   "stars": 352,
    "forks": 61,
    "language": "JavaScript",
    "release": {
-    "tag": "v0.26.10",
-    "at": "2026-12-09"
+    "tag": "v0.27.0",
+    "at": "2026-12-25"
    }
   },
   "reims-go/reims-agent": {
@@ -461,25 +463,25 @@
    "release": null
   },
   "zhu1090093659/dsh-web": {
-   "stars": 10897,
-   "forks": 658,
+   "stars": 10900,
+   "forks": 659,
    "language": "TypeScript",
    "release": {
-    "tag": "v0.4.35",
-    "at": "2026-12-24"
+    "tag": "v0.4.36",
+    "at": "2026-12-25"
    }
   },
   "ccch1mneyyy/dsh-TUI": {
-   "stars": 9448,
-   "forks": 451,
+   "stars": 9603,
+   "forks": 466,
    "language": "TypeScript",
    "release": {
-    "tag": "v0.21.3",
-    "at": "2026-12-15"
+    "tag": "v0.21.4",
+    "at": "2026-12-25"
    }
   },
   "CMHopeSunshine/LittlePaimon": {
-   "stars": 1155,
+   "stars": 1154,
    "forks": 116,
    "language": "Python",
    "release": {
@@ -488,8 +490,8 @@
    }
   },
   "steelbrain/reims-vgpu": {
-   "stars": 1417,
-   "forks": 197,
+   "stars": 1424,
+   "forks": 199,
    "language": "Rust",
    "release": {
     "tag": "2026-12-22.6f5b0c8",
@@ -497,7 +499,7 @@
    }
   },
   "hikariming/dsh-ee": {
-   "stars": 199,
+   "stars": 202,
    "forks": 39,
    "language": "Go",
    "release": {
@@ -506,11 +508,11 @@
    }
   },
   "Aa728848/dsh-chatgpt-subscription": {
-   "stars": 130,
-   "forks": 25,
+   "stars": 131,
+   "forks": 24,
    "language": "TypeScript",
    "release": {
-    "tag": "v2.8.0",
+    "tag": "v2.9.1",
     "at": "2026-12-25"
    }
   },
@@ -531,8 +533,8 @@
    "forks": 18,
    "language": "TypeScript",
    "release": {
-    "tag": "v0.4.35",
-    "at": "2026-12-24"
+    "tag": "v0.4.36",
+    "at": "2026-12-25"
    }
   }
  }
