@@ -1,9 +1,9 @@
 {
- "fetchedAt": "2026-12-26T06:18:02.903Z",
+ "fetchedAt": "2026-12-26T13:28:39.698Z",
  "followers": 119,
  "repos": 27,
- "stars": 7278,
- "contributions": 4133,
+ "stars": 7312,
+ "contributions": 4171,
  "days": [
   ["2025-12-21", 0],
   ["2025-12-22", 3],
@@ -374,8 +374,8 @@
   ["2026-12-22", 4],
   ["2026-12-23", 1],
   ["2026-12-24", 11],
-  ["2026-12-25", 65],
-  ["2026-12-26", 7]
+  ["2026-12-25", 96],
+  ["2026-12-26", 14]
  ],
  "mergedTotal": 54,
  "merged": {
@@ -410,8 +410,8 @@
  },
  "repoStats": {
   "Nwflower/Reims-Go": {
-   "stars": 5565,
-   "forks": 455,
+   "stars": 5595,
+   "forks": 456,
    "language": "Go",
    "release": {
     "tag": "v0.3.1",
@@ -419,7 +419,7 @@
    }
   },
   "Nwflower/dsh-claude-style": {
-   "stars": 926,
+   "stars": 930,
    "forks": 123,
    "language": "TypeScript",
    "release": {
@@ -464,7 +464,7 @@
    "release": null
   },
   "zhu1090093659/dsh-web": {
-   "stars": 10898,
+   "stars": 10902,
    "forks": 658,
    "language": "TypeScript",
    "release": {
@@ -473,8 +473,8 @@
    }
   },
   "ccch1mneyyy/dsh-TUI": {
-   "stars": 9733,
-   "forks": 478,
+   "stars": 9782,
+   "forks": 481,
    "language": "TypeScript",
    "release": {
     "tag": "v0.21.4",
@@ -491,8 +491,8 @@
    }
   },
   "steelbrain/reims-vgpu": {
-   "stars": 1426,
-   "forks": 202,
+   "stars": 1429,
+   "forks": 203,
    "language": "Rust",
    "release": {
     "tag": "2026-12-22.6f5b0c8",
@@ -500,8 +500,8 @@
    }
   },
   "hikariming/dsh-ee": {
-   "stars": 203,
-   "forks": 40,
+   "stars": 202,
+   "forks": 39,
    "language": "Go",
    "release": {
     "tag": "v0.3.1",
@@ -513,8 +513,8 @@
    "forks": 24,
    "language": "TypeScript",
    "release": {
-    "tag": "v2.9.1",
-    "at": "2026-12-25"
+    "tag": "v2.10.0",
+    "at": "2026-12-26"
    }
   },
   "steelbrain/qemu-reims-vgpu": {
@@ -534,7 +534,7 @@
    "forks": 18,
    "language": "TypeScript",
    "release": {
-    "tag": "v0.4.37",
+    "tag": "v0.4.38",
     "at": "2026-12-26"
    }
   }
