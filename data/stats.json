@@ -1,9 +1,9 @@
 {
- "fetchedAt": "2026-12-27T06:04:35.006Z",
- "followers": 119,
+ "fetchedAt": "2026-12-27T13:40:43.123Z",
+ "followers": 120,
  "repos": 27,
- "stars": 7388,
- "contributions": 4210,
+ "stars": 7430,
+ "contributions": 4228,
  "days": [
   ["2025-12-28", 0],
   ["2025-12-29", 0],
@@ -368,8 +368,8 @@
   ["2026-12-23", 1],
   ["2026-12-24", 10],
   ["2026-12-25", 96],
-  ["2026-12-26", 39],
-  ["2026-12-27", 15]
+  ["2026-12-26", 42],
+  ["2026-12-27", 30]
  ],
  "mergedTotal": 60,
  "merged": {
@@ -406,8 +406,8 @@
  },
  "repoStats": {
   "Nwflower/Reims-Go": {
-   "stars": 5665,
-   "forks": 461,
+   "stars": 5704,
+   "forks": 463,
    "language": "Go",
    "release": {
     "tag": "v0.3.1",
@@ -415,7 +415,7 @@
    }
   },
   "Nwflower/dsh-claude-style": {
-   "stars": 934,
+   "stars": 937,
    "forks": 123,
    "language": "TypeScript",
    "release": {
@@ -428,8 +428,8 @@
    "forks": 61,
    "language": "JavaScript",
    "release": {
-    "tag": "v0.27.0",
-    "at": "2026-12-25"
+    "tag": "v0.27.3",
+    "at": "2026-12-27"
    }
   },
   "reims-go/reims-agent": {
@@ -460,21 +460,21 @@
    "release": null
   },
   "zhu1090093659/dsh-web": {
-   "stars": 10901,
-   "forks": 658,
+   "stars": 10905,
+   "forks": 659,
    "language": "TypeScript",
    "release": {
-    "tag": "v0.4.40",
+    "tag": "v0.4.41",
     "at": "2026-12-27"
    }
   },
   "ccch1mneyyy/dsh-TUI": {
-   "stars": 9801,
+   "stars": 9815,
    "forks": 482,
    "language": "TypeScript",
    "release": {
-    "tag": "v0.22.0",
-    "at": "2026-12-26"
+    "tag": "v0.22.1",
+    "at": "2026-12-27"
    }
   },
   "CMHopeSunshine/LittlePaimon": {
@@ -487,8 +487,8 @@
    }
   },
   "steelbrain/reims-vgpu": {
-   "stars": 1437,
-   "forks": 204,
+   "stars": 1440,
+   "forks": 207,
    "language": "Rust",
    "release": {
     "tag": "2026-12-22.6f5b0c8",
@@ -509,7 +509,7 @@
    "forks": 24,
    "language": "TypeScript",
    "release": {
-    "tag": "v2.11.2",
+    "tag": "v2.12.0",
     "at": "2026-12-27"
    }
   },
@@ -530,7 +530,7 @@
    "forks": 18,
    "language": "TypeScript",
    "release": {
-    "tag": "v0.4.40",
+    "tag": "v0.4.41",
     "at": "2026-12-27"
    }
   }
