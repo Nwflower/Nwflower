@@ -1,9 +1,9 @@
 {
- "fetchedAt": "2026-12-31T06:54:39.694Z",
+ "fetchedAt": "2026-12-31T20:00:13.620Z",
  "followers": 123,
- "repos": 27,
- "stars": 7757,
- "contributions": 4225,
+ "repos": 28,
+ "stars": 7801,
+ "contributions": 4271,
  "days": [
   ["2025-12-28", 0],
   ["2025-12-29", 0],
@@ -373,7 +373,7 @@
   ["2026-12-28", 0],
   ["2026-12-29", 0],
   ["2026-12-30", 0],
-  ["2026-12-31", 0]
+  ["2026-12-31", 46]
  ],
  "mergedTotal": 60,
  "merged": {
@@ -410,8 +410,8 @@
  },
  "repoStats": {
   "Nwflower/Reims-Go": {
-   "stars": 6012,
-   "forks": 483,
+   "stars": 6051,
+   "forks": 485,
    "language": "Go",
    "release": {
     "tag": "v0.3.1",
@@ -419,7 +419,7 @@
    }
   },
   "Nwflower/dsh-claude-style": {
-   "stars": 953,
+   "stars": 954,
    "forks": 127,
    "language": "TypeScript",
    "release": {
@@ -437,7 +437,7 @@
    }
   },
   "reims-go/reims-agent": {
-   "stars": 1,
+   "stars": 2,
    "forks": 0,
    "language": "Go",
    "release": {
@@ -464,7 +464,7 @@
    "release": null
   },
   "zhu1090093659/dsh-web": {
-   "stars": 10939,
+   "stars": 10940,
    "forks": 658,
    "language": "TypeScript",
    "release": {
@@ -473,7 +473,7 @@
    }
   },
   "ccch1mneyyy/dsh-TUI": {
-   "stars": 9989,
+   "stars": 9998,
    "forks": 495,
    "language": "TypeScript",
    "release": {
@@ -491,7 +491,7 @@
    }
   },
   "steelbrain/reims-vgpu": {
-   "stars": 1496,
+   "stars": 1500,
    "forks": 217,
    "language": "Rust",
    "release": {
@@ -501,11 +501,11 @@
   },
   "hikariming/dsh-ee": {
    "stars": 204,
-   "forks": 39,
+   "forks": 40,
    "language": "Go",
    "release": {
-    "tag": "v0.3.1",
-    "at": "2026-11-22"
+    "tag": "v0.5.5",
+    "at": "2026-12-31"
    }
   },
   "Aa728848/dsh-chatgpt-subscription": {
@@ -524,13 +524,13 @@
    "release": null
   },
   "Mar-7th/StarRailRes": {
-   "stars": 553,
+   "stars": 552,
    "forks": 63,
    "language": null,
    "release": null
   },
   "zhu1090093659/dsh-pet": {
-   "stars": 80,
+   "stars": 81,
    "forks": 18,
    "language": "TypeScript",
    "release": {
