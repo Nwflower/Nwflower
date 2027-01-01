@@ -1,9 +1,9 @@
 {
- "fetchedAt": "2027-01-01T07:18:28.526Z",
- "followers": 123,
+ "fetchedAt": "2027-01-01T20:07:31.695Z",
+ "followers": 124,
  "repos": 28,
- "stars": 7820,
- "contributions": 4329,
+ "stars": 7856,
+ "contributions": 4359,
  "days": [
   ["2025-12-28", 0],
   ["2025-12-29", 0],
@@ -373,8 +373,8 @@
   ["2026-12-28", 0],
   ["2026-12-29", 0],
   ["2026-12-30", 0],
-  ["2026-12-31", 79],
-  ["2027-01-01", 25]
+  ["2026-12-31", 83],
+  ["2027-01-01", 51]
  ],
  "mergedTotal": 60,
  "merged": {
@@ -411,8 +411,8 @@
  },
  "repoStats": {
   "Nwflower/Reims-Go": {
-   "stars": 6068,
-   "forks": 485,
+   "stars": 6099,
+   "forks": 487,
    "language": "Go",
    "release": {
     "tag": "v0.3.1",
@@ -420,7 +420,7 @@
    }
   },
   "Nwflower/dsh-claude-style": {
-   "stars": 955,
+   "stars": 958,
    "forks": 128,
    "language": "TypeScript",
    "release": {
@@ -460,22 +460,22 @@
   },
   "Nwflower/Atlas": {
    "stars": 115,
-   "forks": 9,
+   "forks": 10,
    "language": "JavaScript",
    "release": null
   },
   "zhu1090093659/dsh-web": {
-   "stars": 10944,
+   "stars": 10947,
    "forks": 659,
    "language": "TypeScript",
    "release": {
-    "tag": "v0.4.45",
-    "at": "2026-12-30"
+    "tag": "v0.4.46",
+    "at": "2027-01-01"
    }
   },
   "ccch1mneyyy/dsh-TUI": {
-   "stars": 10009,
-   "forks": 496,
+   "stars": 10021,
+   "forks": 497,
    "language": "TypeScript",
    "release": {
     "tag": "v0.22.2",
@@ -492,7 +492,7 @@
    }
   },
   "steelbrain/reims-vgpu": {
-   "stars": 1509,
+   "stars": 1521,
    "forks": 219,
    "language": "Rust",
    "release": {
@@ -514,18 +514,18 @@
    "forks": 24,
    "language": "TypeScript",
    "release": {
-    "tag": "v2.14.0",
-    "at": "2026-12-29"
+    "tag": "v2.16.0",
+    "at": "2027-01-01"
    }
   },
   "steelbrain/qemu-reims-vgpu": {
    "stars": 24,
-   "forks": 41,
+   "forks": 40,
    "language": "C",
    "release": null
   },
   "Mar-7th/StarRailRes": {
-   "stars": 552,
+   "stars": 553,
    "forks": 63,
    "language": null,
    "release": null
@@ -535,8 +535,8 @@
    "forks": 18,
    "language": "TypeScript",
    "release": {
-    "tag": "v0.4.45",
-    "at": "2026-12-30"
+    "tag": "v0.4.46",
+    "at": "2027-01-01"
    }
   }
  }
