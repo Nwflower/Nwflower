@@ -1,9 +1,9 @@
 {
- "fetchedAt": "2027-01-02T06:49:15.906Z",
- "followers": 124,
- "repos": 28,
- "stars": 7877,
- "contributions": 4399,
+ "fetchedAt": "2027-01-02T18:36:39.783Z",
+ "followers": 125,
+ "repos": 29,
+ "stars": 7899,
+ "contributions": 4457,
  "days": [
   ["2025-12-28", 0],
   ["2025-12-29", 0],
@@ -368,16 +368,16 @@
   ["2026-12-23", 1],
   ["2026-12-24", 10],
   ["2026-12-25", 96],
-  ["2026-12-26", 42],
-  ["2026-12-27", 30],
+  ["2026-12-26", 40],
+  ["2026-12-27", 26],
   ["2026-12-28", 0],
   ["2026-12-29", 0],
-  ["2026-12-30", 0],
+  ["2026-12-30", 9],
   ["2026-12-31", 83],
-  ["2027-01-01", 90],
-  ["2027-01-02", 1]
+  ["2027-01-01", 97],
+  ["2027-01-02", 49]
  ],
- "mergedTotal": 60,
+ "mergedTotal": 61,
  "merged": {
   "Aa728848/dsh-chatgpt-subscription": 7,
   "reims-go/reims-vgpu": 5,
@@ -392,6 +392,7 @@
   "calderbuild/awesome-deepseek-harness": 2,
   "Dominic789654/awesome-deepseek-harness": 2,
   "Violetzx/CCB": 2,
+  "reims-go/plugins": 1,
   "reims-go/metal2vulkan": 1,
   "reims-go/reims-util": 1,
   "steelbrain/reims-vgpu": 1,
@@ -412,8 +413,8 @@
  },
  "repoStats": {
   "Nwflower/Reims-Go": {
-   "stars": 6119,
-   "forks": 488,
+   "stars": 6136,
+   "forks": 489,
    "language": "Go",
    "release": {
     "tag": "v0.3.1",
@@ -421,12 +422,12 @@
    }
   },
   "Nwflower/dsh-claude-style": {
-   "stars": 959,
+   "stars": 960,
    "forks": 129,
    "language": "TypeScript",
    "release": {
-    "tag": "v0.25.0",
-    "at": "2026-12-29"
+    "tag": "v0.25.1",
+    "at": "2027-01-02"
    }
   },
   "Nwflower/dsh-chat-import": {
@@ -466,17 +467,17 @@
    "release": null
   },
   "zhu1090093659/dsh-web": {
-   "stars": 10950,
+   "stars": 10952,
    "forks": 660,
    "language": "TypeScript",
    "release": {
-    "tag": "v0.4.46",
-    "at": "2027-01-01"
+    "tag": "v0.4.48",
+    "at": "2027-01-02"
    }
   },
   "ccch1mneyyy/dsh-TUI": {
-   "stars": 10030,
-   "forks": 496,
+   "stars": 10052,
+   "forks": 499,
    "language": "TypeScript",
    "release": {
     "tag": "v0.22.2",
@@ -493,7 +494,7 @@
    }
   },
   "steelbrain/reims-vgpu": {
-   "stars": 1527,
+   "stars": 1529,
    "forks": 218,
    "language": "Rust",
    "release": {
@@ -515,8 +516,8 @@
    "forks": 24,
    "language": "TypeScript",
    "release": {
-    "tag": "v2.16.0",
-    "at": "2027-01-01"
+    "tag": "v2.17.0",
+    "at": "2027-01-02"
    }
   },
   "steelbrain/qemu-reims-vgpu": {
@@ -526,8 +527,8 @@
    "release": null
   },
   "Mar-7th/StarRailRes": {
-   "stars": 553,
-   "forks": 64,
+   "stars": 554,
+   "forks": 65,
    "language": null,
    "release": null
   },
@@ -536,7 +537,7 @@
    "forks": 18,
    "language": "TypeScript",
    "release": {
-    "tag": "v0.4.47",
+    "tag": "v0.4.48",
     "at": "2027-01-02"
    }
   }
